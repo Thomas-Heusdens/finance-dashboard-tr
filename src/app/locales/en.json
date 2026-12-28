@@ -16,6 +16,7 @@
     "purchase-missing": "a purchase is missing in your file",
     "nothing-held": "nothing held",
     "nothing-paid": "nothing paid",
+    "older-sale-money": "a purchase was paid with money from a sale before this period",
     "before-capital-gains-tax": "sold before this tax existed",
     "reference-price-missing": "the price of 31 December 2025 is missing",
     "reference-rule-unclear": "the official rule is not clear for this case",
@@ -57,7 +58,9 @@
     "from": "From",
     "to": "To",
     "wrong": "The first date must be before the last one.",
-    "note": "Percentages are only shown since your first purchase."
+    "note": "Percentages: your gain divided by the value at the start plus the money you added, costs included.",
+    "percent": "Percentage",
+    "share": "= {{gain}} ÷ ({{start}} at the start + {{added}} added)"
   },
   "went": "Where my money went",
   "own": "Own money invested",

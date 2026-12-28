@@ -18,7 +18,7 @@ export function useFormats(): Formats {
 }
 
 /** The words "not available" with the reason. Never a made-up number. */
-function Missing({ reason }: { reason: string }) {
+export function Missing({ reason }: { reason: string }) {
   const { t, i18n } = useTranslation();
   const key = i18n.exists(`reason.${reason}`) ? `reason.${reason}` : 'reason.other';
   return <span className="missing">{t('notAvailable')} <small>({t(key)})</small></span>;

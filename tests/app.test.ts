@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fromText, toText } from '../src/app/data/db.ts';
 import { holdingDetail } from '../src/app/data/holding.ts';
-import { daysOf, overview } from '../src/app/data/overview.ts';
+import { daysOf, overview, periodPct } from '../src/app/data/overview.ts';
 import type { Line } from '../src/app/data/overview.ts';
 import { readPrice } from '../src/app/data/prices.ts';
 import en from '../src/app/locales/en.json';
@@ -13,7 +13,7 @@ import { snapshot } from '../src/engine/snapshot.ts';
 import type { Maybe } from '../src/engine/types.ts';
 import { buildLedger } from '../src/import/ledger.ts';
 import { mergeExports, parseExport } from '../src/import/parse.ts';
-import { sum } from '../src/money.ts';
+import { dec, sum } from '../src/money.ts';
 import { priceBook } from '../src/prices/book.ts';
 import answers from './sample-answers.json';
 import samplePrices from './sample-prices.json';
@@ -55,9 +55,26 @@ describe('overview', () => {
     const [a, b] = [part('2026-01-01', '2026-06-30'), part('2026-07-01', TODAY)];
     expect(a.ok && b.ok && a.value.plus(b.value).toFixed(8)).toBe(value(all.gain));
   });
-  it('shows no percentage for a period, because the rule is not decided', () => {
-    expect(overview(ledger, prices, TODAY, { kind: 'month' }).holdings.every((h) => h.gainPct === null)).toBe(true);
-    expect(all.holdings.every((h) => h.gainPct?.ok)).toBe(true);
+  it('divides the gain of a period by the value at the start plus the money added', () => {
+    const pct = (start: string, added: string, reused = '0', sold = '0') =>
+      periodPct({ ok: true, value: dec('60') }, { ok: true, value: dec(start) }, dec(added), dec(reused), dec(sold));
+    expect(value(pct('1000', '200'))).toBe('0.05000000');
+    expect(pct('0', '0')).toEqual({ ok: false, reason: 'nothing-paid' });
+    // Sold and bought again inside the period: that money is already in the value at the start.
+    expect(value(pct('1000', '200', '500', '500'))).toBe('0.05000000');
+    // Bought with money of a sale before the period: it is in neither number.
+    expect(pct('0', '200', '500', '0')).toEqual({ ok: false, reason: 'older-sale-money' });
+  });
+  it('gives the same percentage as since the first purchase when a period covers everything', () => {
+    const o = overview(ledger, prices, TODAY, { kind: 'custom', from: '2026-01-01', to: TODAY });
+    expect(value(o.share!.pct)).toBe(value(all.now.totals.totalGainPct));
+    expect(o.holdings.map((h) => value(h.gainPct))).toEqual(all.holdings.map((h) => value(h.gainPct)));
+    expect(all.share).toBeNull();
+  });
+  it('can recalculate the percentage of a period from the amounts it shows', () => {
+    const o = overview(ledger, prices, TODAY, { kind: 'custom', from: '2026-10-01', to: '2026-12-10' });
+    if (!o.gain.ok || !o.share?.start.ok) throw new Error('missing');
+    expect(value(o.share.pct)).toBe(o.gain.value.div(o.share.start.value.plus(o.share.added)).toFixed(8));
   });
   it('knows the first day of each period', () => {
     expect(daysOf({ kind: 'all' }, TODAY)).toBeNull();

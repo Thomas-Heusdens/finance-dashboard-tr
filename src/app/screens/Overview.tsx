@@ -3,10 +3,10 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { Maybe } from '../../engine/types.ts';
 import { ZERO, sum } from '../../money.ts';
 import { overview } from '../data/overview.ts';
-import type { HoldingRow, Line, Period } from '../data/overview.ts';
+import type { HoldingRow, Line, Overview, Period } from '../data/overview.ts';
 import { useApp } from '../data/store.tsx';
 import { ValueChart } from '../parts/Chart.tsx';
-import { Hidden, Money, Percent, Result, SumLine, Tags, useAmount, useFormats } from '../parts/shared.tsx';
+import { Hidden, Missing, Money, Percent, Result, SumLine, Tags, useAmount, useFormats } from '../parts/shared.tsx';
 
 const amountOf = (m: Maybe) => (m.ok ? m.value : ZERO);
 
@@ -46,6 +46,7 @@ export function OverviewScreen() {
             <h2>{t('earned')}</h2>
             <Steps lines={data.earned} />
             <Result label={t('total')} value={data.gain} sign />
+            {data.share && <PeriodShare gain={data.gain} share={data.share} />}
           </section>
           <section>
             <h2>{t('went')}</h2>
@@ -94,6 +95,21 @@ function PeriodPicker({ period, onChange, valid, first, today }: { period: Perio
   );
 }
 
+/** The percentage of a period, with its calculation written out. */
+function PeriodShare({ gain, share }: { gain: Maybe; share: NonNullable<Overview['share']> }) {
+  const { t } = useTranslation();
+  const f = useFormats();
+  const amount = useAmount();
+  if (!gain.ok) return null;
+  if (!share.pct.ok || !share.start.ok) return <p className="note">{t('period.percent')} <Missing reason={share.pct.ok ? 'other' : share.pct.reason} /></p>;
+  return (
+    <p className="note">
+      <strong>{f.percent(share.pct.value)}</strong>{' '}
+      {t('period.share', { gain: amount(gain.value, true), start: amount(share.start.value), added: amount(share.added) })}
+    </p>
+  );
+}
+
 /** Each bar starts where the previous one stopped, so the last one ends at the total gain. */
 function Steps({ lines }: { lines: Line[] }) {
   const hidden = useContext(Hidden);
@@ -130,7 +146,7 @@ function Rows({ holdings }: { holdings: HoldingRow[] }) {
             <span className="name">{h.name}</span>
             <span className="amount">{!h.closed && <Money of={h.value} />}</span>
             <span className="meta">{t('boughtSince', { date: f.shortDate(h.firstPurchase) })} <Tags holding={h} /></span>
-            <span className="change">{h.gain.ok && <Money of={h.gain} sign tone />} {h.gainPct && <Percent of={h.gainPct} />}</span>
+            <span className="change">{h.gain.ok && <Money of={h.gain} sign tone />} <Percent of={h.gainPct} /></span>
           </a>
         </li>
       ))}

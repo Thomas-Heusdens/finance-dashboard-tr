@@ -70,7 +70,7 @@ Each one ends with a demonstration and waits for approval.
 |---|---|---|
 | 0 | Price test | **Done** (`price-test/RESULTS.md`) |
 | 1 | **Engine** (done): import, calculations, sell and rebuy, reconciliation | All tests pass, including the private check on the real export |
-| 2 | **Overview and holding detail** (built, waiting for the phone test), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
+| 2 | **Overview and holding detail** (done), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
@@ -102,7 +102,7 @@ No screens yet. The result is shown as a readable report in the terminal.
 | Point | Needed for |
 |---|---|
 | How Round Up and stock splits look in the CSV | When they first appear in a real export |
-| Percentage for a period (this year, month): divide by what? Until decided, the app shows none for a period | Milestone 2 approval |
+| Percentage for a period when a purchase was paid with money from a sale before that period. Until decided: "not available" | Milestone 3, for sales around New Year |
 | Which exemption is used first, and whether FIFO is per account (circular 2026/C/74) | Milestone 3 |
 | Trade Republic's opt-out deadline in Belgium | Milestone 3 |
 | Official view on repeated sell and rebuy | Milestone 3 |

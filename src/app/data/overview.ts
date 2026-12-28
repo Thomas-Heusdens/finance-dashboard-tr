@@ -80,7 +80,27 @@ function sums(end: Snapshot, start: Snapshot | null) {
       parts: present(kinds.map((kind) => line(`tax.${kind}`, cut((x) => x.taxes[kind] ?? ZERO).neg()))),
     },
   ].map((l: Line) => (l.parts?.length === 0 ? { key: l.key, value: l.value } : l));
-  return { went, earned, paid: yes(cut((x) => x.totalPaid)), gain: maybe((x) => x.totalGain), otherCosts: cut((x) => x.otherAccountCosts) };
+  const added = cut((x) => x.totalPaid);
+  const gain = maybe((x) => x.totalGain);
+  // How the percentage of a period was calculated. Null: since the first purchase, which has its own sentence.
+  const share = s ? {
+    start: s.portfolioValue, added,
+    pct: periodPct(gain, s.portfolioValue, added, purchases.minus(giftPurchases).minus(own), cut((x) => x.proceeds)),
+  } : null;
+  return { went, earned, paid: yes(added), gain, share, otherCosts: cut((x) => x.otherAccountCosts) };
+}
+
+/**
+ * Percentage for a period: gain / (value at the start + money added). Money added includes order fees and purchase taxes.
+ * `reused` was paid with sale money. If the sales of this period don't cover it, money of an older sale came back in. That
+ * money is in neither the value at the start nor the money added, so a percentage would be far too high: none is given.
+ */
+export function periodPct(gain: Maybe, startValue: Maybe, added: Decimal, reused: Decimal, sold: Decimal): Maybe {
+  if (!gain.ok) return gain;
+  if (!startValue.ok) return startValue;
+  if (reused.gt(sold)) return { ok: false, reason: 'older-sale-money' };
+  const base = startValue.value.plus(added);
+  return base.gt(0) ? yes(gain.value.div(base)) : { ok: false, reason: 'nothing-paid' };
 }
 
 /** Everything the Overview shows. */
@@ -93,11 +113,14 @@ export function overview(ledger: Ledger, prices: PriceLookup, today: string, per
   const start = days ? snapshot(ledger, prices, dayBefore(days.from), tax) : null;
   const rows = end.holdings.map((h) => {
     const before = start?.holdings.find((x) => x.isin === h.isin);
+    const cut = (pick: (x: typeof h) => Decimal) => pick(h).minus(before ? pick(before) : ZERO);
+    const gain = before ? less(h.gainAfterCosts, before.gainAfterCosts) : h.gainAfterCosts;
     return {
-      ...h,
-      gain: before ? less(h.gainAfterCosts, before.gainAfterCosts) : h.gainAfterCosts,
-      // How to divide a gain over part of the time is not decided yet, so no percentage is shown for it.
-      gainPct: days ? null : h.gainAfterCostsPct,
+      ...h, gain,
+      gainPct: days ? periodPct(
+        gain, before?.value ?? yes(ZERO), cut((x) => x.purchaseBase.plus(x.orderFees).plus(x.purchaseTaxes)),
+        cut((x) => x.purchases.minus(x.purchaseBase)), cut((x) => x.proceeds),
+      ) : h.gainAfterCostsPct,
       soldBefore: h.closed && before?.closed === true,
     };
   });

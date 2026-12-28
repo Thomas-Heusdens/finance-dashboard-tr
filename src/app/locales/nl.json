@@ -16,6 +16,7 @@
     "purchase-missing": "er ontbreekt een aankoop in je bestand",
     "nothing-held": "niets in bezit",
     "nothing-paid": "niets betaald",
+    "older-sale-money": "een aankoop is betaald met geld uit een verkoop van voor deze periode",
     "before-capital-gains-tax": "verkocht voor deze taks bestond",
     "reference-price-missing": "de koers van 31 december 2025 ontbreekt",
     "reference-rule-unclear": "de officiële regel is niet duidelijk voor dit geval",
@@ -57,7 +58,9 @@
     "from": "Van",
     "to": "Tot en met",
     "wrong": "De eerste datum moet voor de laatste liggen.",
-    "note": "Percentages zie je alleen sinds je eerste aankoop."
+    "note": "Percentages: je winst gedeeld door de waarde bij het begin plus het geld dat je toevoegde, kosten inbegrepen.",
+    "percent": "Percentage",
+    "share": "= {{gain}} ÷ ({{start}} bij het begin + {{added}} toegevoegd)"
   },
   "went": "Waar mijn geld naartoe ging",
   "own": "Eigen geld belegd",

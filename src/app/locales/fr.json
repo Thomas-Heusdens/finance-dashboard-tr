@@ -16,6 +16,7 @@
     "purchase-missing": "un achat manque dans votre fichier",
     "nothing-held": "rien en portefeuille",
     "nothing-paid": "rien payé",
+    "older-sale-money": "un achat a été payé avec l’argent d’une vente antérieure à cette période",
     "before-capital-gains-tax": "vendu avant l’existence de cette taxe",
     "reference-price-missing": "le cours du 31 décembre 2025 manque",
     "reference-rule-unclear": "la règle officielle n’est pas claire pour ce cas",
@@ -57,7 +58,9 @@
     "from": "Du",
     "to": "Au",
     "wrong": "La première date doit précéder la dernière.",
-    "note": "Les pourcentages ne sont affichés que depuis votre premier achat."
+    "note": "Pourcentages : votre gain divisé par la valeur au début plus l’argent ajouté, frais compris.",
+    "percent": "Pourcentage",
+    "share": "= {{gain}} ÷ ({{start}} au début + {{added}} ajoutés)"
   },
   "went": "Où est allé mon argent",
   "own": "Argent personnel investi",
