@@ -3,6 +3,11 @@ import type { Closes, Latest, Part } from '../../src/prices/files.ts';
 
 export type History = Map<string, Closes>;
 
+const germanTime = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', dateStyle: 'short', timeStyle: 'short' });
+
+/** Is this day's close final? Tradegate closes at 22:00 in Germany, and Sparcero publishes trades up to 20 minutes later. */
+export const isClosed = (day: string, now: Date) => germanTime.format(now) >= `${day} 22:20`;
+
 /** Turns all closes into the files to publish. */
 export function buildFiles(history: History, updated: string): { latest: Latest; parts: Part[] } {
   const counts = new Map<string, number>();

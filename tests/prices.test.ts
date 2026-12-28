@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFiles, problems } from '../jobs/prices/build.ts';
+import { buildFiles, isClosed, problems } from '../jobs/prices/build.ts';
 import { lookupOf, updatePrices } from '../src/app/data/prices.ts';
 import type { StoredPrices } from '../src/app/data/db.ts';
 import { PARTS, closesIn, partOf } from '../src/prices/files.ts';
@@ -23,6 +23,19 @@ describe('price files', () => {
     const count = Array.from({ length: PARTS }, () => 0);
     for (let i = 0; i < 7500; i += 1) count[partOf(`IE${String(i * 7919).padStart(9, '0')}${i % 10}`)]! += 1;
     expect(Math.min(...count)).toBeGreaterThan(50);
+  });
+});
+
+describe('when a day is closed', () => {
+  it('uses the closing time in Germany, in winter and in summer', () => {
+    expect(isClosed('2026-12-28', new Date('2026-12-28T21:19:00Z'))).toBe(false);
+    expect(isClosed('2026-12-28', new Date('2026-12-28T21:20:00Z'))).toBe(true);
+    expect(isClosed('2026-07-06', new Date('2026-07-06T20:19:00Z'))).toBe(false);
+    expect(isClosed('2026-07-06', new Date('2026-07-06T20:20:00Z'))).toBe(true);
+  });
+  it('keeps a day closed when the job starts late, and a new day open', () => {
+    expect(isClosed('2026-12-28', new Date('2026-12-28T23:30:00Z'))).toBe(true);
+    expect(isClosed('2026-12-29', new Date('2026-12-28T23:30:00Z'))).toBe(false);
   });
 });
 

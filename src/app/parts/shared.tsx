@@ -109,6 +109,9 @@ export function TxName({ tx }: { tx: Tx }) {
   return <><b>{name}</b> {f.shortDate(tx.date)}, <Money of={tx.amount} sign /></>;
 }
 
+/** Far more than any export. Stops a video from being read as text. */
+const MAX_FILE_BYTES = 20_000_000;
+
 export function OpenFile({ label, primary = false }: { label: string; primary?: boolean }) {
   const { t } = useTranslation();
   const app = useApp();
@@ -117,6 +120,7 @@ export function OpenFile({ label, primary = false }: { label: string; primary?: 
     if (!file) return;
     setError(null);
     try {
+      if (file.size > MAX_FILE_BYTES) { setError('import.wrongFile'); return; }
       await app.importFile(await file.text());
       location.hash = '#/';
     } catch (e) { setError(e instanceof NotATradeRepublicExport ? 'import.wrongFile' : 'import.failed'); }
@@ -124,7 +128,8 @@ export function OpenFile({ label, primary = false }: { label: string; primary?: 
   return <>
     <label className={primary ? 'button primary' : 'button'}>
       {label}
-      <input type="file" accept=".csv,text/csv" className="sr" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ''; }} />
+      {/* No "accept" filter: Android often does not recognise a CSV file, and then greys it out. */}
+      <input type="file" className="sr" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ''; }} />
     </label>
     {error && <p className="error" role="alert">{t(error)}</p>}
   </>;

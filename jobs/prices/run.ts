@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { latestSchema, partSchema } from '../../src/prices/files.ts';
 import type { Latest } from '../../src/prices/files.ts';
-import { buildFiles, problems } from './build.ts';
+import { buildFiles, isClosed, problems } from './build.ts';
 import type { History } from './build.ts';
 
 const API = 'https://mifid.sparcero.com/api/1.0';
@@ -48,6 +48,7 @@ const list = listSchema.parse(JSON.parse((raw[0] === 0x1f ? gunzipSync(raw) : ra
 const isins = Object.keys(list).filter((i) => /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(i) && (list[i]?.[VENUE] as Record<string, unknown> | undefined)?.EUR).sort();
 console.log(`${isins.length} securities in euros`);
 
+const started = new Date();
 const history: History = new Map();
 const batches = Array.from({ length: Math.ceil(isins.length / BATCH) }, (_, i) => isins.slice(i * BATCH, (i + 1) * BATCH));
 async function worker() {
@@ -58,8 +59,10 @@ async function worker() {
     if (t < 0 || c < 0) throw new Error('history: the format has changed');
     for (const s of series) {
       if (s.currency !== 'EUR' || s.operatingVenue !== VENUE) continue;
-      // A day that is still open has no close yet.
-      const candles = s.unfinished ? s.candles.slice(0, -1) : s.candles;
+      // Sparcero calls today unfinished until midnight UTC, so the closing time decides.
+      const lastTime = s.candles.at(-1)?.[t];
+      const open = s.unfinished && !(lastTime && isClosed(new Date(lastTime * 1000).toISOString().slice(0, 10), started));
+      const candles = open ? s.candles.slice(0, -1) : s.candles;
       const closes: Record<string, string> = {};
       for (const candle of candles) {
         const [time, close] = [candle[t], candle[c]];

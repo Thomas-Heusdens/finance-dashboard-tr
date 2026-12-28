@@ -46,7 +46,8 @@ maintainer, so it stays behind our own import module and can be replaced. That m
 
 - **Source:** Tradegate prices from Sparcero. In the test it covered every security, and every real purchase price fell
   within that day's range.
-- **When:** once per trading day in the evening, after Tradegate closes, at an odd minute as Sparcero asks.
+- **When:** once per trading day in the evening, after Tradegate closes, at an odd minute as Sparcero asks. The day's own
+  close counts from 22:20 German time. Before that, the job uses the previous close.
 - **What it publishes:** one small file with the latest price of about 7,500 securities (about 67 KB), and the history
   split over 64 files (14 MB in total, about 65 KB each to download). The app keeps what it has already downloaded.
 - **Safety check:** if far fewer securities arrive than the day before, or the format is wrong, it publishes nothing.
