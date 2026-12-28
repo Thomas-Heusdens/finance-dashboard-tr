@@ -11,6 +11,8 @@ export function formats(language: Language) {
   const euro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR' });
   const signedEuro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR', signDisplay: 'exceptZero' });
   const percent = new Intl.NumberFormat(numbers, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const share = new Intl.NumberFormat(numbers, { style: 'percent', maximumFractionDigits: 1 });
+  const rate = new Intl.NumberFormat(numbers, { style: 'percent', minimumFractionDigits: 2 });
   const whole = new Intl.NumberFormat(numbers, { maximumFractionDigits: 0 });
   const euroPrice = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR', maximumFractionDigits: 8 });
   const small = new Intl.NumberFormat(numbers, { maximumFractionDigits: 2 });
@@ -18,6 +20,7 @@ export function formats(language: Language) {
   const quantity = new Intl.NumberFormat(numbers, { maximumFractionDigits: 6 });
   const date = new Intl.DateTimeFormat(words, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const shortDate = new Intl.DateTimeFormat(words, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const monthYear = new Intl.DateTimeFormat(words, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat(words, { month: 'short', timeZone: 'UTC' });
   // Strings keep every digit; Intl accepts them without going through a floating-point number.
   const text = (d: Decimal, digits: number) => d.toFixed(digits) as `${number}`;
@@ -26,6 +29,11 @@ export function formats(language: Language) {
     euro: (d: Decimal) => euro.format(text(d, 2)),
     signedEuro: (d: Decimal) => signedEuro.format(text(d, 2)),
     percent: (d: Decimal) => percent.format(text(d, 6)),
+    /** A part of a whole, without a sign. */
+    share: (d: Decimal) => share.format(text(d, 6)),
+    rate: (d: Decimal) => rate.format(text(d, 6)),
+    /** A number to edit in a field, with a decimal comma. */
+    field: (value: string) => value.replace('.', ','),
     typedPrice: (price: string) => euroPrice.format(price as `${number}`),
     /** A number of shares, with as many decimals as needed. */
     quantity: (d: Decimal) => quantity.format(text(d, 6)),
@@ -34,6 +42,8 @@ export function formats(language: Language) {
     date: (day: string) => date.format(at(day)),
     shortDate: (day: string) => shortDate.format(at(day)),
     dayMonth: (day: string) => dayMonth.format(at(day)),
+    /** "2026-12" as December 2026. */
+    monthYear: (month: string) => monthYear.format(at(`${month}-01`)),
     month: (day: string) => month.format(at(day)),
   };
 }

@@ -14,9 +14,9 @@ export function HoldingScreen({ isin }: { isin: string }) {
   const { t } = useTranslation();
   const f = useFormats();
   const amount = useAmount();
-  const { ledger, prices, today, sample } = useApp();
+  const { ledger, prices, today, sample, tax } = useApp();
   const [day, setDay] = useState<string | null>(null);
-  const data = useMemo(() => (ledger ? holdingDetail(ledger, prices, today, isin) : null), [ledger, prices, today, isin]);
+  const data = useMemo(() => (ledger ? holdingDetail(ledger, prices, today, tax, isin) : null), [ledger, prices, today, tax, isin]);
   if (!data) return <main><h1>{t('holding.notFound')}</h1></main>;
   const h = data.holding;
   const gain = h.gainAfterCosts;

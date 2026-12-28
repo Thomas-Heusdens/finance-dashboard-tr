@@ -50,6 +50,11 @@ export function SettingsScreen() {
         <button type="button" className="button" disabled={app.priceState === 'loading'} onClick={() => void app.refreshPrices()}>{t('prices.refresh')}</button>
         {app.priceState !== 'idle' && <p className="note" role="status">{t(`prices.${app.priceState}`)}</p>}
       </section>}
+      <section className="setting">
+        <h2>{t('nav.tax')}</h2>
+        <label className="check"><input type="checkbox" checked={!app.choices.taxOff} onChange={(e) => app.choose({ taxOff: !e.target.checked })} />{t('options.tax')}</label>
+        <p className="note">{t('options.taxNote')}</p>
+      </section>
       {!install.installed && <section className="setting">
         <h2>{t('options.install')}</h2>
         <p className="note above">{t('options.installNote')}</p>

@@ -5,6 +5,7 @@ import { ZERO, sum } from '../../money.ts';
 import { overview } from '../data/overview.ts';
 import type { HoldingRow, Line, Overview, Period } from '../data/overview.ts';
 import { useApp } from '../data/store.tsx';
+import { taxPage } from '../data/tax.ts';
 import { ValueChart } from '../parts/Chart.tsx';
 import { Hidden, Missing, Money, Percent, Result, SumLine, Tags, useAmount, useFormats } from '../parts/shared.tsx';
 
@@ -14,11 +15,15 @@ export function OverviewScreen() {
   const { t } = useTranslation();
   const f = useFormats();
   const amount = useAmount();
-  const { ledger, prices, today, lastImport, sample } = useApp();
+  const { ledger, prices, today, lastImport, sample, tax, choices } = useApp();
   const [period, setPeriod] = useState<Period>({ kind: 'all' });
   const [day, setDay] = useState<string | null>(null);
   const valid = period.kind !== 'custom' || (period.from !== '' && period.to !== '' && period.from <= period.to);
-  const data = useMemo(() => (ledger ? overview(ledger, prices, today, valid ? period : { kind: 'all' }) : null), [ledger, prices, today, period, valid]);
+  const data = useMemo(() => (ledger ? overview(ledger, prices, today, tax, valid ? period : { kind: 'all' }) : null), [ledger, prices, today, tax, period, valid]);
+  const advice = useMemo(() => {
+    const page = ledger && tax ? taxPage(ledger, prices, today, tax, choices, Number(today.slice(0, 4))) : null;
+    return page?.late === true && page.advice?.rows.some((r) => r.verdict === 'useful') === true;
+  }, [ledger, prices, today, tax, choices]);
   if (!data) return null;
   const { now, since } = data;
   const gain = now.totals.totalGain;
@@ -29,6 +34,7 @@ export function OverviewScreen() {
     <main>
       {lastImport && <p className="notice" role="status">{t('import.added', { count: lastImport.added })} {lastImport.duplicates > 0 && t('import.known', { count: lastImport.duplicates })}</p>}
       {count > 0 && <a className="notice ask" href="#/questions">{t('questions.banner', { count })}</a>}
+      {advice && <a className="notice ask" href="#/tax">{t('advice.banner')}</a>}
       {!since ? <h1>{t('statement.empty')}</h1> : <>
         <h1>
           <Trans i18nKey="statement.worth" components={[<strong key="v"><Money of={now.totals.portfolioValue} /></strong>]} />{' '}
@@ -106,6 +112,7 @@ function PeriodShare({ gain, share }: { gain: Maybe; share: NonNullable<Overview
     <p className="note">
       <strong>{f.percent(share.pct.value)}</strong>{' '}
       {t('period.share', { gain: amount(gain.value, true), start: amount(share.start.value), added: amount(share.added) })}
+      {share.older.gt(0) && <>{' '}{t('period.older', { amount: amount(share.older) })}</>}
     </p>
   );
 }

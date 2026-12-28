@@ -16,12 +16,12 @@
     "purchase-missing": "a purchase is missing in your file",
     "nothing-held": "nothing held",
     "nothing-paid": "nothing paid",
-    "older-sale-money": "a purchase was paid with money from a sale before this period",
     "before-capital-gains-tax": "sold before this tax existed",
     "reference-price-missing": "the price of 31 December 2025 is missing",
-    "reference-rule-unclear": "the official rule is not clear for this case",
     "rules-missing": "the rules of that year are not in the app yet",
-    "other": "some data is missing"
+    "other": "some data is missing",
+    "tob-unknown": "choose the TOB rate first",
+    "no-room": "your exemption for this year is used up"
   },
   "welcome": {
     "title": "See what your investments have really done.",
@@ -60,7 +60,8 @@
     "wrong": "The first date must be before the last one.",
     "note": "Percentages: your gain divided by the value at the start plus the money you added, costs included.",
     "percent": "Percentage",
-    "share": "= {{gain}} ÷ ({{start}} at the start + {{added}} added)"
+    "share": "= {{gain}} ÷ ({{start}} at the start + {{added}} added)",
+    "older": "Of what you added, {{amount}} came from a sale before this period. Only this percentage counts it as added."
   },
   "went": "Where my money went",
   "own": "Own money invested",
@@ -99,7 +100,102 @@
     "interest": "Tax on interest",
     "gift": "Tax on gifts",
     "unexplained": "Unexplained tax",
-    "not-split": "Taxes on orders"
+    "not-split": "Taxes on orders",
+    "page": {
+      "title": "Tax",
+      "off": "The tax pages are switched off.",
+      "on": "Switch them on",
+      "year": "Year",
+      "account": "For this Trade Republic account only. Gains at another bank use the same exemption.",
+      "unexplained": "A tax on one of your sales could not be explained, so the 10% held back may be incomplete.",
+      "realised": "Your sales in {{year}}",
+      "gains": "Sales with a gain",
+      "losses": "Sales with a loss",
+      "net": "Net realised gain",
+      "exemption": "Your exemption",
+      "carriedIn": "Carried over from earlier years",
+      "usedCarried": "Used from it, always first",
+      "yearly": "Exemption of the year",
+      "usedYearly": "Used",
+      "lossRoom": "Room from your losses",
+      "room": "Gain you can still realise without tax",
+      "unused": "Not used",
+      "carryNow": "If you sell nothing more, {{amount}} is added to your exemption of {{next}}.",
+      "carryThen": "{{amount}} was added to your exemption of {{next}}.",
+      "tax": "Capital gains tax",
+      "due": "Tax due, 10% above the exemption",
+      "withheld": "Held back by Trade Republic",
+      "claimBack": "You may claim back",
+      "toPay": "Still to pay",
+      "claimNote": "You claim it back in your tax return, by declaring these gains.",
+      "payNote": "You declare and pay it through your tax return.",
+      "rebuys": "Sold and bought back in {{year}}",
+      "rebuyCosts": "Costs of these orders",
+      "words": "What do these words mean?",
+      "sources": "Where do these rules come from?",
+      "checked": "Checked on 29 December 2026."
+    },
+    "say": {
+      "none": "You have not sold anything in {{year}} yet.",
+      "nonePast": "You sold nothing in {{year}}.",
+      "before": "There was no capital gains tax yet in {{year}}.",
+      "unknown": "Your gain of {{year}} can’t be calculated yet.",
+      "free": "You realised a gain of <0/> in {{year}}. It fits in your exemption, so no tax is due.",
+      "due": "You realised a gain of <0/> in {{year}}. About <1/> of tax is due.",
+      "loss": "You realised a loss of <0/> in {{year}}. No tax is due.",
+      "noRules": "You realised a gain of <0/> in {{year}}. The exemption of {{year}} is not in the app yet."
+    },
+    "status": {
+      "title": "How the tax is handled in {{year}}",
+      "in": "Held back at each sale (opt-in)",
+      "out": "I declare it myself (opt-out)",
+      "inNote": "This is the standard. The broker holds back 10% of each gain, without looking at your exemption or losses.",
+      "outNote": "Nothing is held back. You declare your gains yourself in your tax return.",
+      "deadline": "Do you want this to be different in {{next}}? A change only starts with a new year, so check the deadline at Trade Republic now. We found no published date."
+    },
+    "refund": {
+      "title": "The tax office paid me back",
+      "text": "Type only the part for this tax. It goes to your own bank, so your file never shows it. It is added to your total gain.",
+      "amount": "Amount in euros",
+      "day": "Received on",
+      "save": "Save",
+      "done": "Paid back: {{amount}}, on {{date}}",
+      "wrong": "Type an amount such as 12,50 and a date that is not in the future.",
+      "tooMuch": "No more than the {{amount}} that was held back in {{year}}."
+    },
+    "word": {
+      "fifo": {
+        "name": "FIFO",
+        "text": "First in, first out: when you sell, your oldest shares count as sold first. This is done per account."
+      },
+      "tob": {
+        "name": "TOB",
+        "text": "The Belgian tax on every purchase and every sale. The rate depends on the kind of investment."
+      },
+      "exemption": {
+        "name": "Exemption",
+        "text": "The part of your yearly gains that is not taxed. Losses of the same year are deducted from your gains first."
+      },
+      "carry": {
+        "name": "Carry-over",
+        "text": "If you use little or none of your yearly exemption, up to € 1.000 is added to next year’s. Every euro you use lowers it by one euro."
+      },
+      "optIn": {
+        "name": "Opt-in and opt-out",
+        "text": "With opt-in, the broker holds back 10% of each gain and you claim back what was too much. With opt-out, nothing is held back and you declare your gains yourself."
+      },
+      "old": {
+        "name": "Bought before 2026",
+        "text": "Only the gain since 31 December 2025 counts. Until the end of 2030, a higher average purchase price may be used instead, but never to create a loss."
+      }
+    },
+    "source": {
+      "capitalGains": "Capital gains tax: rate and exemption (in French)",
+      "circular": "Circular 2026/C/74: how gains, losses and carry-over work (in French)",
+      "withholding": "Circular 2026/C/94: the 10% held back, opt-in and opt-out (in French)",
+      "tob": "TOB: rates and maximums (in French)",
+      "frenchTransactionTax": "French transaction tax (in French)"
+    }
   },
   "chart": {
     "title": "Value and what you paid",
@@ -279,6 +375,139 @@
     "deleteSure": "Yes, delete everything",
     "cancel": "Cancel",
     "about": "About",
-    "code": "Read the code on GitHub"
+    "code": "Read the code on GitHub",
+    "tax": "Show the tax pages",
+    "taxNote": "For people who pay tax in Belgium. Switch it off if you don’t need it: your gain stays the same."
+  },
+  "nav": {
+    "label": "Pages",
+    "plan": "Plan",
+    "tax": "Tax"
+  },
+  "numberWrong": "Type a number such as 12,50.",
+  "taxRefund": "Tax paid back to you",
+  "plan": {
+    "title": "Your monthly plan",
+    "empty": "Say how much you want to invest in each fund per month. You then see how far you are from that split, and where your next euros help most.",
+    "copy": "Copy my savings plans of {{month}}",
+    "next": "Here is how to divide your next <0/>.",
+    "nextNote": "This brings you closer to your own target, without selling anything.",
+    "amount": "Amount to divide",
+    "split": "Funds in your plan",
+    "shares": "{{actual}} now, target {{target}}.",
+    "targetOnly": "Target {{target}}.",
+    "after": "After this: {{after}}.",
+    "splitNote": "The mark on each bar is your target. Percentages are of these funds together.",
+    "edit": "Change my target",
+    "target": "Your target per month",
+    "monthly": "Together {{amount}} per month.",
+    "add": "Add a fund",
+    "fund": "Fund",
+    "other": "Another one, by ISIN",
+    "name": "Name",
+    "perMonth": "Euros per month",
+    "addButton": "Add",
+    "removeName": "Remove {{name}}",
+    "isinWrong": "This ISIN is not valid or already in your plan. An ISIN has 12 characters, such as IE00B4L5YC18.",
+    "stocks": "Individual stocks",
+    "others": "Funds outside your plan",
+    "ofAll": "{{share}} of all your investments"
+  },
+  "saveback": {
+    "title": "Saveback",
+    "empty": "There are no savings plans or Saveback in your file yet.",
+    "old": "Your file is from {{date}}. Import a newer one to see this month.",
+    "received": "Received in {{month}}",
+    "max": "of {{amount}} at most",
+    "total": "Received in total",
+    "plans": "Savings plans in {{month}}",
+    "reached": "The minimum of {{amount}} is reached.",
+    "short": "The minimum is {{amount}}: {{missing}} to go.",
+    "notRun": "This plan ran last month, but not this month: {{names}}. Check it in Trade Republic, unless you stopped it.",
+    "months": "Month by month",
+    "monthPlans": "Plans: {{amount}}",
+    "yes": "minimum reached",
+    "no": "below the minimum",
+    "missing": "Did not run: {{names}}",
+    "all": "Show all months",
+    "note": "Saveback is paid at the start of a month for the month before. So the plans of one month decide the Saveback of the next.",
+    "conditions": "Change the conditions",
+    "conditionsNote": "From the Belgian Trade Republic agreement, checked on 29 December 2026. Trade Republic can change them, so adjust them here if needed.",
+    "maxField": "Maximum per month",
+    "minimumField": "Minimum in savings plans per month"
+  },
+  "advice": {
+    "banner": "Selling and buying back may save you tax this year",
+    "title": "Use your exemption?",
+    "intro": "You could sell with a gain that is not taxed and buy the same shares back. Your purchase price for tax then starts higher. Whether that pays depends on the costs.",
+    "noRules": "The exemption of {{year}} is not in the app yet, so this can’t be calculated.",
+    "unknown": "One of your sales can’t be calculated, so your exemption is not known.",
+    "fits": "Not useful yet. All your open gains and losses together are {{gain}}. That fits in one yearly exemption of {{exemption}}, so you can wait.",
+    "partly": "A price is missing, so the app can’t tell whether all your gains together would fit in one exemption.",
+    "late": "The exemption of {{year}} ends on 31 December. Don’t wait until the last trading days.",
+    "gain": "Gain to realise",
+    "spread": "Estimated spread",
+    "fee": "Fee per order",
+    "fieldsNote": "Leave the gain empty to use all your room, {{room}}. The spread is the difference between the buying and the selling price, in percent of the price.",
+    "noSpread": "It is not counted until you type one: compare both prices in Trade Republic.",
+    "verdict": {
+      "useful": "May be worth it",
+      "not-yet": "Not useful yet",
+      "not-worth": "Not worth it: the costs are higher",
+      "no-gain": "No gain to realise"
+    },
+    "sell": "Sell <0/> of your oldest shares for <1/>, with a gain of <2/>, and buy the same number back.",
+    "tob": "TOB, on the sale and the purchase",
+    "french": "French tax on the purchase",
+    "fees": "Two order fees",
+    "spreadCost": "Your estimated spread",
+    "carry": "Carry-over you would lose",
+    "breakEven": "The gain is {{share}} of the amount sold. It must be more than {{needed}} to cover the taxes and the spread, before order fees.",
+    "heldBack": "Trade Republic would first hold back about <0/>. You then claim it back in your tax return.",
+    "openGain": "Gain or loss if you sold everything today: <0/>.",
+    "rate": "TOB rate",
+    "rateUnknown": "Choose",
+    "see": "See {{name}}",
+    "alone": "Best result first. Each one is calculated as if it were the only one you do this year.",
+    "legal": "The tax office says that you may choose when to realise your gains. We found no official text about buying back right away, and the general anti-abuse rule still applies.",
+    "legalLink": "Circular 2026/C/74, point 101 (in French)"
+  },
+  "summary": {
+    "title": "Yearly summary {{year}}",
+    "about": "Sales: {{sales}}. Dividends: {{dividends}}. Interest payments: {{interest}}.",
+    "grossTax": "<0/> before tax, <1/> tax",
+    "open": "Open the summary for my tax return",
+    "made": "Made on {{date}}, from one Trade Republic account.",
+    "print": "Print or save as PDF",
+    "download": "Download as CSV",
+    "where": "The file contains your amounts. It is made on this device and sent to nobody.",
+    "sales": "Sales",
+    "noSales": "No sales in {{year}}.",
+    "salesNote": "Cost of your oldest shares first (FIFO). Fees and taxes never lower a taxable gain, so they are not in these numbers.",
+    "lots": "Which shares were sold",
+    "basis": {
+      "value-2025": "value on 31 December 2025",
+      "original-price": "higher original price"
+    },
+    "income": "Dividends and interest",
+    "noIncome": "No dividends or interest in {{year}}.",
+    "incomeNote": "Your file gives one tax amount per payment. It does not say which part is foreign and which part is Belgian.",
+    "total": "Total",
+    "csv": {
+      "type": "Type",
+      "date": "Date",
+      "name": "Name",
+      "isin": "ISIN",
+      "shares": "Shares",
+      "sold": "Sold on",
+      "bought": "Bought on",
+      "proceeds": "Received",
+      "cost": "Cost (FIFO)",
+      "gain": "Gain or loss",
+      "taxHeld": "Tax held back",
+      "tax": "Tax",
+      "gross": "Before tax",
+      "net": "After tax"
+    }
   }
 }

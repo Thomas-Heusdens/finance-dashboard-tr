@@ -1,17 +1,17 @@
 import { holdingYearlyRate } from '../../engine/returns.ts';
 import { snapshot } from '../../engine/snapshot.ts';
+import type { TaxModule } from '../../engine/tax.ts';
 import type { Ledger, PriceLookup, Trade } from '../../engine/types.ts';
 import { ZERO, sum } from '../../money.ts';
 import type { Decimal } from '../../money.ts';
-import { belgium } from '../../tax/be/index.ts';
 import { line, present } from './overview.ts';
 import type { Line } from './overview.ts';
 
 const DAY = 86_400_000;
 
 /** Everything the page of one security shows. Null: it is not in the file. */
-export function holdingDetail(ledger: Ledger, prices: PriceLookup, today: string, isin: string) {
-  const s = snapshot(ledger, prices, today, belgium(prices));
+export function holdingDetail(ledger: Ledger, prices: PriceLookup, today: string, tax: TaxModule | null, isin: string) {
+  const s = snapshot(ledger, prices, today, tax);
   const h = s.holdings.find((x) => x.isin === isin);
   if (!h) return null;
   const mine = ledger.txs.filter((t) => 'isin' in t && t.isin === isin && t.date <= today);

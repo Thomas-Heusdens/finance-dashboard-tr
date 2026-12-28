@@ -101,9 +101,10 @@ describe('shares bought before 2026', () => {
   };
   it('uses the value on 31 December 2025 (official example: 5,000, 7,000, 10,000)', () => expect(gain('50', '70', '100')).toBe('30.00'));
   it('never turns an old loss into a deduction (official example: 15,000, 9,000, 12,000)', () => expect(gain('150', '90', '120')).toBe('0.00'));
+  it('counts a loss from the value on 31 December 2025 (official situation 4: 1,750, 2,000, 1,500)', () => expect(gain('17.5', '20', '15')).toBe('-5.00'));
   it('uses a higher original price when that still gives a gain', () => expect(gain('100', '90', '120')).toBe('20.00'));
   it('says so when the reference price is missing', () => expect(gain('50', null, '100')).toBe('reference-price-missing'));
-  it('does not guess when it was sold below both values', () => expect(gain('150', '90', '80')).toBe('reference-rule-unclear'));
+  it('counts only the loss since 31 December 2025 when sold below both values', () => expect(gain('150', '90', '80')).toBe('-10.00'));
 });
 
 describe('periods and yearly rate', () => {

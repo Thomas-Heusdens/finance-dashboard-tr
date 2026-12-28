@@ -146,5 +146,6 @@ export function buildLedger(input: { txs: Tx[]; attention: Attention[] }, answer
       });
     }
   }
-  return { txs, sources, rebuys: findRebuys(txs, sources, answers, attention), attention };
+  const refunds = Object.entries(answers.refunds ?? {}).map(([year, r]) => ({ year: Number(year), date: r.date, amount: dec(r.amount) }));
+  return { txs, refunds, sources, rebuys: findRebuys(txs, sources, answers, attention), attention };
 }

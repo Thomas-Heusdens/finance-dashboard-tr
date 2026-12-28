@@ -3,6 +3,7 @@ import type { Table } from 'dexie';
 import type { Answers, Attention, Tx } from '../../engine/types.ts';
 import type { ParsedExport } from '../../import/parse.ts';
 import { dec } from '../../money.ts';
+import type { TobKind } from '../../tax/be/config.ts';
 import type { Closes } from '../../prices/files.ts';
 
 // Everything stays in this browser. Personal fields never get here: the import drops them first.
@@ -19,8 +20,24 @@ export interface TypedPrice { isin: string; day: string; price: string }
 export interface StoredPrices { isin: string; closes: Closes; checkedUpTo: string }
 export interface Settings { language?: string; theme?: 'light' | 'dark'; hidden?: boolean }
 
+/** What the user filled in on the plan and tax pages. Numbers are text, so they stay exact. */
+export interface Choices {
+  /** Monthly savings plan the user wants. */
+  targets?: { isin: string; name: string; amount: string }[];
+  /** New money to divide. Not set: one month of the plan. */
+  next?: string | undefined;
+  saveback?: { max?: string; minimum?: string };
+  taxOff?: boolean;
+  /** Tax year -> opt-in or opt-out. A year without a choice follows the year before it. */
+  taxStatus?: Record<string, 'in' | 'out'>;
+  tob?: Record<string, TobKind>;
+  /** Fee of one order in euros, and the estimated spread in percent. */
+  fee?: string | undefined;
+  spread?: string | undefined;
+}
+
 interface Import { txs: string; attention: Attention[]; importedOn: string }
-interface Values { import: Import; answers: Answers; settings: Settings; pricesCheckedOn: string; pricesUpdated: string }
+interface Values { import: Import; answers: Answers; settings: Settings; choices: Choices; pricesCheckedOn: string; pricesUpdated: string }
 
 class Database extends Dexie {
   values!: Table<{ key: string; value: unknown }, string>;

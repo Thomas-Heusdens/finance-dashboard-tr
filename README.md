@@ -5,6 +5,7 @@ done since your first purchase. In English, French and Dutch, for phone and comp
 
 **App:** https://thomas-heusdens.github.io/finance-dashboard-tr/ (try it with the sample data first)
 
+- It also helps you divide your monthly savings, follows your Saveback, and estimates the Belgian capital gains tax.
 - Your file never leaves your device. There is no account, no tracking and no server.
 - Names, IBANs and payment references are dropped before anything is saved.
 - Prices are updated once per trading day. The app downloads them in files that each hold many securities, so nobody

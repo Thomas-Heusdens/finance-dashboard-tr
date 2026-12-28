@@ -1,47 +1,63 @@
-import type { SaleRecord } from '../../engine/lots.ts';
+import type { Lot, SaleRecord } from '../../engine/lots.ts';
 import type { RebuyBenefit, TaxModule, TaxPart } from '../../engine/tax.ts';
 import type { Maybe, PriceLookup, Rebuy, Trade } from '../../engine/types.ts';
 import { Decimal, ZERO, cents, sum } from '../../money.ts';
-import { CAPITAL_GAINS_START, REFERENCE_DAY, orderTaxRatesNear, rulesFor } from './config.ts';
+import { CAPITAL_GAINS_START, ORIGINAL_PRICE_UNTIL, REFERENCE_DAY, orderTaxRatesNear, rulesFor } from './config.ts';
 
 const CENT = '0.01';
 const year = (date: string) => Number(date.slice(0, 4));
 const no = (reason: string): Maybe => ({ ok: false, reason });
 const yes = (value: Decimal): Maybe => ({ ok: true, value });
 
+/** Where the starting value of a lot comes from. */
+export type Basis = 'purchase' | 'value-2025' | 'original-price';
+export interface TaxedLot { date: string; shares: Decimal; proceeds: Decimal; cost: Decimal; gain: Decimal; basis: Basis }
+export interface Belgium extends TaxModule {
+  /** Gain on each lot at one price per share, or the reason why it is not known. */
+  lotGains(isin: string, lots: Lot[], price: Decimal, day: string, withheld?: boolean): TaxedLot[] | string;
+  saleLots(sale: SaleRecord): TaxedLot[] | string;
+}
+
 /** Belgian rules for a private investor. `prices` is only used for shares bought before 2026. */
-export function belgium(prices: PriceLookup): TaxModule {
+export function belgium(prices: PriceLookup): Belgium {
   const isTaxed = (sale: SaleRecord) => sale.sell.date >= CAPITAL_GAINS_START;
 
-  /** Taxable gain for each share lot of a sale. Costs and taxes never count. */
-  function lotGains(sale: SaleRecord): { shares: Decimal; gain: Decimal }[] | string {
-    if (!isTaxed(sale)) return 'before-capital-gains-tax';
-    if (sale.missing.gt(0)) return 'purchase-missing';
-    const result = [];
-    for (const lot of sale.taxLots) {
-      const proceeds = sale.sell.amount.times(lot.shares).div(sale.sell.shares);
-      let gain = proceeds.minus(lot.cost);
+  /** `withheld`: as the broker calculates it, without the choice for a higher original price. */
+  function lotGains(isin: string, lots: Lot[], price: Decimal, day: string, withheld = false): TaxedLot[] | string {
+    const result: TaxedLot[] = [];
+    for (const lot of lots) {
+      const proceeds = price.times(lot.shares);
+      let { cost } = lot;
+      let basis: Basis = 'purchase';
       if (lot.date < CAPITAL_GAINS_START) {
-        const reference = prices(sale.sell.isin, REFERENCE_DAY);
+        const reference = prices(isin, REFERENCE_DAY);
         if (!reference.ok) return 'reference-price-missing';
-        const value = reference.price.times(lot.shares);
-        if (value.gte(lot.cost)) gain = proceeds.minus(value);
-        // Higher original price: it may be used, but never creates a deductible loss.
-        else if (gain.lt(0)) {
-          // Sold below the reference value too: the official page doesn't say which loss counts.
-          if (proceeds.lt(value)) return 'reference-rule-unclear';
-          gain = ZERO;
+        cost = reference.price.times(lot.shares);
+        basis = 'value-2025';
+        // A higher original price (the average of all shares held then) may lower a gain to zero. It never creates a loss.
+        const original = (lot.average ?? lot.cost.div(lot.shares)).times(lot.shares);
+        if (!withheld && day <= ORIGINAL_PRICE_UNTIL && original.gt(cost) && proceeds.gt(cost)) {
+          cost = Decimal.min(original, proceeds);
+          basis = 'original-price';
         }
       }
-      result.push({ shares: lot.shares, gain });
+      result.push({ date: lot.date, shares: lot.shares, proceeds, cost, gain: proceeds.minus(cost), basis });
     }
     return result;
   }
 
-  function taxableGain(sale: SaleRecord): Maybe {
-    const lots = lotGains(sale);
+  /** Every lot of a sale. Costs and taxes never count. */
+  function saleLots(sale: SaleRecord, withheld = false): TaxedLot[] | string {
+    if (!isTaxed(sale)) return 'before-capital-gains-tax';
+    if (sale.missing.gt(0)) return 'purchase-missing';
+    return lotGains(sale.sell.isin, sale.taxLots, sale.sell.amount.div(sale.sell.shares), sale.sell.date, withheld);
+  }
+
+  function gainOf(sale: SaleRecord, withheld: boolean): Maybe {
+    const lots = saleLots(sale, withheld);
     return typeof lots === 'string' ? no(lots) : yes(sum(lots.map((l) => l.gain)));
   }
+  const taxableGain = (sale: SaleRecord) => gainOf(sale, false);
 
   function splitTradeTax(trade: Trade, sale: SaleRecord | null): TaxPart[] {
     const charged = trade.tax.neg();
@@ -64,7 +80,7 @@ export function belgium(prices: PriceLookup): TaxModule {
         return [{ kind: 'tob', amount: tob }, { kind: 'french-transaction-tax', amount: rest }];
       }
       if (sale) {
-        const gain = taxableGain(sale);
+        const gain = gainOf(sale, true);
         if (gain.ok && gain.value.gt(0) && near(rest, gain.value.times(rates.capitalGainsRate), '0.02')) {
           return [{ kind: 'tob', amount: tob }, { kind: 'capital-gains-withheld', amount: rest }];
         }
@@ -75,7 +91,7 @@ export function belgium(prices: PriceLookup): TaxModule {
 
   /** The newest shares of a sale are the ones bought back, as in the real cost record. */
   function split(sale: SaleRecord): { sold: Decimal; rebought: Decimal } | string {
-    const lots = lotGains(sale);
+    const lots = saleLots(sale);
     if (typeof lots === 'string') return lots;
     let toSell = sale.sell.shares.minus(sale.rebought);
     let sold = ZERO;
@@ -132,5 +148,5 @@ export function belgium(prices: PriceLookup): TaxModule {
     return result;
   }
 
-  return { country: 'BE', splitTradeTax, taxableGain, rebuyBenefits };
+  return { country: 'BE', referenceDay: REFERENCE_DAY, splitTradeTax, taxableGain, rebuyBenefits, lotGains, saleLots };
 }

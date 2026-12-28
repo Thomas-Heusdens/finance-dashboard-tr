@@ -21,6 +21,8 @@ export interface RebuyBenefit {
 /** One country's rules. The calculations work without it when tax is switched off. */
 export interface TaxModule {
   country: string;
+  /** The day on which these rules look at the whole position, for shares bought before the tax existed. */
+  referenceDay: string;
   splitTradeTax(trade: Trade, sale: SaleRecord | null): TaxPart[];
   taxableGain(sale: SaleRecord): Maybe;
   rebuyBenefits(sales: SaleRecord[], rebuys: Rebuy[], trades: Map<string, Trade>): RebuyBenefit[];

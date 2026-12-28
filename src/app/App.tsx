@@ -1,11 +1,15 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StoreProvider, useApp } from './data/store.tsx';
 import { Hidden, Icon, useFormats } from './parts/shared.tsx';
 import { HoldingScreen } from './screens/Holding.tsx';
 import { OverviewScreen } from './screens/Overview.tsx';
 import { QuestionsScreen } from './screens/Questions.tsx';
+import { PlanScreen } from './screens/Plan.tsx';
 import { SettingsScreen } from './screens/Settings.tsx';
+import { SummaryScreen } from './screens/Summary.tsx';
+import { TaxScreen } from './screens/Tax.tsx';
 import { WelcomeScreen } from './screens/Welcome.tsx';
 
 const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l); }, () => location.hash);
@@ -25,16 +29,22 @@ function Frame() {
 
   if (!app.ready) return <main aria-busy="true"><p className="sr">{t('loading')}</p><div className="skeleton" /><div className="skeleton short" /></main>;
   const home = screen === '';
+  /** The pages of the bar at the bottom. Every other page has a way back. */
+  const main = ['', 'plan', 'tax'].includes(screen);
+  const back = screen === 'summary' ? { to: '#/tax', name: t('nav.tax') } : { to: '#/', name: t('back') };
   const content = screen === 'settings' ? <SettingsScreen />
     : !app.ledger ? <WelcomeScreen />
     : screen === 'holding' ? <HoldingScreen key={id} isin={decodeURIComponent(id)} />
+    : screen === 'plan' ? <PlanScreen key={String(app.sample)} />
+    : screen === 'tax' ? <TaxScreen key={String(app.sample)} />
+    : screen === 'summary' ? <SummaryScreen year={Number(id)} />
     : screen === 'questions' ? <QuestionsScreen /> : <OverviewScreen />;
   return (
     <Hidden value={hidden}>
       {(app.ledger || !home) && <header className="topbar">
-        {home ? <span className="grow">{app.sample && t('sample')}</span>
-          : <a className="back grow" href="#/"><Icon><path d="M14.5 5.5 8 12l6.5 6.5" /></Icon>{t('back')}</a>}
-        {app.sample && home && <button type="button" className="text" onClick={() => app.showSample(false)}>{t('leaveSample')}</button>}
+        {main ? <span className="grow">{app.sample && t('sample')}</span>
+          : <a className="back grow" href={back.to}><Icon><path d="M14.5 5.5 8 12l6.5 6.5" /></Icon>{back.name}</a>}
+        {app.sample && main && <button type="button" className="text" onClick={() => app.showSample(false)}>{t('leaveSample')}</button>}
         <button type="button" className="icon" aria-pressed={hidden} aria-label={t('hide')} title={t(hidden ? 'show' : 'hide')} onClick={() => app.updateSettings({ hidden: !hidden })}>
           <Icon><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" />{hidden && <path d="M4 4 20 20" />}</Icon>
         </button>
@@ -44,7 +54,22 @@ function Frame() {
       </header>}
       <Notices />
       {content}
+      {app.ledger && main && <Tabs screen={screen} tax={app.tax !== null} />}
     </Hidden>
+  );
+}
+
+function Tabs({ screen, tax }: { screen: string; tax: boolean }) {
+  const { t } = useTranslation();
+  const tab = (to: string, name: string, icon: ReactNode) => (
+    <a href={`#/${to}`} aria-current={screen === to ? 'page' : undefined}><Icon>{icon}</Icon>{t(name)}</a>
+  );
+  return (
+    <nav className="tabs" aria-label={t('nav.label')}>
+      {tab('', 'back', <path d="M4 19.5h16M4.5 15l4.5-5 4 3 6.5-7.5" />)}
+      {tab('plan', 'nav.plan', <><path d="M12 4a8 8 0 1 0 8 8h-8Z" /><path d="M15.5 4.3a8 8 0 0 1 4.2 4.2h-4.2Z" /></>)}
+      {tax && tab('tax', 'nav.tax', <><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z" /><path d="M9 8.5h6M9 12.5h6" /></>)}
+    </nav>
   );
 }
 

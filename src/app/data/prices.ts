@@ -21,10 +21,15 @@ export function lookupOf(stored: StoredPrices[], typed: TypedPrice[]): PriceLook
 
 /** Reads "12,50", "1.234,50" and "12.50". Null when it is not clearly a price: "1.234" can mean two things. */
 export function readPrice(text: string): string | null {
+  const number = readNumber(text);
+  return number && dec(number).gt(0) ? number : null;
+}
+/** The same, but zero is allowed. */
+export function readNumber(text: string): string | null {
   const t = text.replace(/[\s€\u00a0\u202f]/g, '');
   if (/^\d{1,3}\.\d{3}$/.test(t)) return null;
   const plain = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) ? t.replaceAll('.', '').replace(',', '.') : t.replace(',', '.');
-  return /^\d{1,9}(\.\d{1,8})?$/.test(plain) && dec(plain).gt(0) ? dec(plain).toFixed() : null;
+  return /^\d{1,9}(\.\d{1,8})?$/.test(plain) ? dec(plain).toFixed() : null;
 }
 
 export type FetchFile = (name: string) => Promise<unknown>;
@@ -52,4 +57,12 @@ export async function updatePrices(isins: string[], stored: StoredPrices[], get:
     return { isin, closes: { ...known?.closes, ...closesIn(part, isin) }, checkedUpTo: part.days.at(-1) ?? newest };
   }));
   return { rows, latest };
+}
+
+/** Checks the last digit of an ISIN, so a typing mistake is noticed. */
+export function isIsin(code: string): boolean {
+  if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(code)) return false;
+  const digits = [...code].map((c) => parseInt(c, 36)).join('');
+  const total = [...digits].reverse().reduce((n, d, i) => { const x = Number(d) * (i % 2 ? 2 : 1); return n + (x > 9 ? x - 9 : x); }, 0);
+  return total % 10 === 0;
 }

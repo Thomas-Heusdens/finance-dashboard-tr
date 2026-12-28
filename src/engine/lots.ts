@@ -2,7 +2,11 @@ import type { Rebuy, Trade } from './types.ts';
 import { Decimal, ZERO, sum } from '../money.ts';
 
 /** Shares bought together, with what is left of their purchase amount. */
-export interface Lot { buyId: string; date: string; shares: Decimal; cost: Decimal }
+export interface Lot {
+  buyId: string; date: string; shares: Decimal; cost: Decimal;
+  /** Average purchase price per share of everything held at the end of the tax module's reference day. Tax lots only. */
+  average?: Decimal;
+}
 
 export interface SaleRecord {
   sell: Trade;
@@ -43,8 +47,9 @@ const byDate = (a: Lot, b: Lot) => a.date.localeCompare(b.date);
  * Two cost records for one security:
  * - real lots: a rebuy continues the old shares, with their dates and cost;
  * - tax lots: every sale is a sale and every purchase starts at its new price.
+ * `referenceDay` is a day on which the tax rules look at the whole position, if a country has one.
  */
-export function buildPosition(trades: Trade[], rebuys: Rebuy[]): Position {
+export function buildPosition(trades: Trade[], rebuys: Rebuy[], referenceDay?: string): Position {
   const realLots: Lot[] = [];
   const taxLots: Lot[] = [];
   const sales: SaleRecord[] = [];
@@ -60,7 +65,17 @@ export function buildPosition(trades: Trade[], rebuys: Rebuy[]): Position {
     realLots.sort(byDate);
   };
 
+  let marked = referenceDay === undefined;
+  const mark = () => {
+    marked = true;
+    const shares = sum(taxLots.map((l) => l.shares));
+    if (shares.isZero()) return;
+    const average = sum(taxLots.map((l) => l.cost)).div(shares);
+    taxLots.forEach((l, i) => { taxLots[i] = { ...l, average }; });
+  };
+
   for (const trade of trades) {
+    if (!marked && referenceDay !== undefined && trade.date > referenceDay) mark();
     seen.add(trade.id);
     const mine = rebuys.filter((r) => (trade.kind === 'buy' ? r.buyId : r.sellId) === trade.id);
     const rebought = sum(mine.map((r) => r.shares));
@@ -91,5 +106,6 @@ export function buildPosition(trades: Trade[], rebuys: Rebuy[]): Position {
       });
     }
   }
+  if (!marked) mark();
   return { realLots, taxLots, sales };
 }

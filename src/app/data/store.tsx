@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import sampleCsv from '../../../tests/sample.csv?raw';
 import samplePrices from '../../../tests/sample-prices.json';
 import sampleAnswers from '../../../tests/sample-answers.json';
+import sampleChoices from '../../../tests/sample-choices.json';
 import type { Answers, Ledger, PriceLookup } from '../../engine/types.ts';
 import { buildLedger } from '../../import/ledger.ts';
 import { mergeExports, parseExport } from '../../import/parse.ts';
 import type { ParsedExport } from '../../import/parse.ts';
 import { priceBook } from '../../prices/book.ts';
+import { belgium } from '../../tax/be/index.ts';
 import i18n from '../i18n.ts';
 import * as db from './db.ts';
 import { fetchFile, lookupOf, updatePrices } from './prices.ts';
@@ -27,6 +29,8 @@ function useStore() {
   const [own, setOwn] = useState<Own | null>(null);
   const [ownAnswers, setOwnAnswers] = useState<Answers>({});
   const [demoAnswers, setDemoAnswers] = useState<Answers>(sampleAnswers);
+  const [ownChoices, setOwnChoices] = useState<db.Choices>({});
+  const [demoChoices, setDemoChoices] = useState<db.Choices>(sampleChoices);
   const [stored, setStored] = useState<db.StoredPrices[]>([]);
   const [typed, setTyped] = useState<db.TypedPrice[]>([]);
   const [settings, setSettings] = useState<db.Settings>({});
@@ -55,10 +59,10 @@ function useStore() {
   useEffect(() => {
     void (async () => {
       try {
-        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate] = await Promise.all([
-          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'),
+        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen] = await Promise.all([
+          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'),
         ]);
-        setOwn(data); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
+        setOwn(data); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
         if (saved?.language) await i18n.changeLanguage(saved.language);
         setReady(true);
         // At most once a day by itself.
@@ -83,6 +87,11 @@ function useStore() {
   const ledger: Ledger | null = useMemo(() => (input ? buildLedger(input, answers) : null), [input, answers]);
   const prices: PriceLookup = useMemo(() => (sample ? priceBook(samplePrices) : lookupOf(stored, typed)), [sample, stored, typed]);
 
+  const choices = sample ? demoChoices : ownChoices;
+  const { taxOff } = choices;
+  /** Null when the user switched the tax pages off. */
+  const tax = useMemo(() => (taxOff ? null : belgium(prices)), [taxOff, prices]);
+
   const replaceSettings = (next: db.Settings) => {
     setSettings(next);
     void db.write('settings', next).catch(() => setStorageFailed(true));
@@ -93,7 +102,7 @@ function useStore() {
   };
 
   return {
-    ready, storageFailed, sample, settings, ledger, prices, answers, priceState, updated, lastImport: sample ? null : lastImport, typed: sample ? [] : typed,
+    ready, storageFailed, sample, settings, ledger, prices, tax, answers, choices, priceState, updated, lastImport: sample ? null : lastImport, typed: sample ? [] : typed,
     today: sample ? SAMPLE_DAY : today,
     importedOn: sample ? SAMPLE_DAY : own?.importedOn ?? null,
     showSample: setSample,
@@ -116,6 +125,12 @@ function useStore() {
       const next = change(ownAnswers);
       setOwnAnswers(next);
       void db.write('answers', next).catch(() => setStorageFailed(true));
+    },
+    choose(change: Partial<db.Choices>) {
+      if (sample) { setDemoChoices((old) => ({ ...old, ...change })); return; }
+      const next = { ...ownChoices, ...change };
+      setOwnChoices(next);
+      void db.write('choices', next).catch(() => setStorageFailed(true));
     },
     typePrice(price: db.TypedPrice) {
       setTyped((old) => [...old.filter((t) => t.isin !== price.isin || t.day !== price.day), price]);

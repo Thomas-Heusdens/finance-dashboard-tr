@@ -16,12 +16,12 @@
     "purchase-missing": "er ontbreekt een aankoop in je bestand",
     "nothing-held": "niets in bezit",
     "nothing-paid": "niets betaald",
-    "older-sale-money": "een aankoop is betaald met geld uit een verkoop van voor deze periode",
     "before-capital-gains-tax": "verkocht voor deze taks bestond",
     "reference-price-missing": "de koers van 31 december 2025 ontbreekt",
-    "reference-rule-unclear": "de officiële regel is niet duidelijk voor dit geval",
     "rules-missing": "de regels van dat jaar staan nog niet in de app",
-    "other": "er ontbreken gegevens"
+    "other": "er ontbreken gegevens",
+    "tob-unknown": "kies eerst het TOB-tarief",
+    "no-room": "je vrijstelling voor dit jaar is op"
   },
   "welcome": {
     "title": "Zie wat je beleggingen echt hebben gedaan.",
@@ -60,7 +60,8 @@
     "wrong": "De eerste datum moet voor de laatste liggen.",
     "note": "Percentages: je winst gedeeld door de waarde bij het begin plus het geld dat je toevoegde, kosten inbegrepen.",
     "percent": "Percentage",
-    "share": "= {{gain}} ÷ ({{start}} bij het begin + {{added}} toegevoegd)"
+    "share": "= {{gain}} ÷ ({{start}} bij het begin + {{added}} toegevoegd)",
+    "older": "Daarvan komt {{amount}} uit een verkoop van voor deze periode. Alleen dit percentage telt dat als toegevoegd."
   },
   "went": "Waar mijn geld naartoe ging",
   "own": "Eigen geld belegd",
@@ -99,7 +100,102 @@
     "interest": "Taks op rente",
     "gift": "Taks op cadeaus",
     "unexplained": "Onverklaarde taks",
-    "not-split": "Taksen op orders"
+    "not-split": "Taksen op orders",
+    "page": {
+      "title": "Belasting",
+      "off": "De belastingpagina’s staan uit.",
+      "on": "Zet ze aan",
+      "year": "Jaar",
+      "account": "Alleen voor deze rekening bij Trade Republic. Winsten bij een andere bank gebruiken dezelfde vrijstelling.",
+      "unexplained": "Een taks op een van je verkopen kon niet worden verklaard: de ingehouden 10% kan onvolledig zijn.",
+      "realised": "Je verkopen in {{year}}",
+      "gains": "Verkopen met winst",
+      "losses": "Verkopen met verlies",
+      "net": "Netto gerealiseerde winst",
+      "exemption": "Je vrijstelling",
+      "carriedIn": "Overgedragen van eerdere jaren",
+      "usedCarried": "Daarvan gebruikt, altijd eerst",
+      "yearly": "Vrijstelling van het jaar",
+      "usedYearly": "Gebruikt",
+      "lossRoom": "Ruimte door je verliezen",
+      "room": "Winst die nog kan zonder belasting",
+      "unused": "Niet gebruikt",
+      "carryNow": "Als je niets meer verkoopt, komt er {{amount}} bij je vrijstelling van {{next}}.",
+      "carryThen": "Er kwam {{amount}} bij je vrijstelling van {{next}}.",
+      "tax": "Meerwaardebelasting",
+      "due": "Verschuldigd, 10% boven de vrijstelling",
+      "withheld": "Ingehouden door Trade Republic",
+      "claimBack": "Je kunt terugvragen",
+      "toPay": "Nog te betalen",
+      "claimNote": "Je vraagt het terug in je aangifte, door deze winsten aan te geven.",
+      "payNote": "Je geeft het aan en betaalt het via je aangifte.",
+      "rebuys": "Verkocht en teruggekocht in {{year}}",
+      "rebuyCosts": "Kosten van deze orders",
+      "words": "Wat betekenen deze woorden?",
+      "sources": "Waar komen deze regels vandaan?",
+      "checked": "Nagekeken op 29 december 2026."
+    },
+    "say": {
+      "none": "Je hebt in {{year}} nog niets verkocht.",
+      "nonePast": "Je hebt in {{year}} niets verkocht.",
+      "before": "In {{year}} was er nog geen meerwaardebelasting.",
+      "unknown": "Je winst van {{year}} kan nog niet worden berekend.",
+      "free": "Je realiseerde in {{year}} een winst van <0/>. Die past in je vrijstelling, dus er is geen belasting verschuldigd.",
+      "due": "Je realiseerde in {{year}} een winst van <0/>. Er is ongeveer <1/> belasting verschuldigd.",
+      "loss": "Je realiseerde in {{year}} een verlies van <0/>. Er is geen belasting verschuldigd.",
+      "noRules": "Je realiseerde in {{year}} een winst van <0/>. De vrijstelling van {{year}} staat nog niet in de app."
+    },
+    "status": {
+      "title": "Hoe de belasting in {{year}} verloopt",
+      "in": "Ingehouden bij elke verkoop (opt-in)",
+      "out": "Ik geef het zelf aan (opt-out)",
+      "inNote": "Dit is de standaard. De broker houdt 10% van elke winst in, zonder naar je vrijstelling of verliezen te kijken.",
+      "outNote": "Er wordt niets ingehouden. Je geeft je winsten zelf aan in je aangifte.",
+      "deadline": "Wil je dit anders in {{next}}? Een wijziging gaat pas in met een nieuw jaar, dus kijk nu de deadline na bij Trade Republic. We vonden geen gepubliceerde datum."
+    },
+    "refund": {
+      "title": "De fiscus heeft me terugbetaald",
+      "text": "Typ alleen het deel voor deze belasting. Het komt op je eigen bankrekening, dus nooit in je bestand. Het telt mee in je totale winst.",
+      "amount": "Bedrag in euro",
+      "day": "Ontvangen op",
+      "save": "Opslaan",
+      "done": "Terugbetaald: {{amount}}, op {{date}}",
+      "wrong": "Typ een bedrag zoals 12,50 en een datum die niet in de toekomst ligt.",
+      "tooMuch": "Niet meer dan de {{amount}} die in {{year}} is ingehouden."
+    },
+    "word": {
+      "fifo": {
+        "name": "FIFO",
+        "text": "First in, first out: als je verkoopt, tellen je oudste aandelen als eerste verkocht. Dat gebeurt per effectenrekening."
+      },
+      "tob": {
+        "name": "TOB",
+        "text": "De Belgische taks op elke aankoop en elke verkoop. Het tarief hangt af van het soort belegging."
+      },
+      "exemption": {
+        "name": "Vrijstelling",
+        "text": "Het deel van je jaarlijkse winst dat niet wordt belast. Verliezen van hetzelfde jaar gaan er eerst af."
+      },
+      "carry": {
+        "name": "Overdracht",
+        "text": "Als je weinig of niets van je jaarlijkse vrijstelling gebruikt, komt er tot € 1.000 bij die van volgend jaar. Elke gebruikte euro verlaagt dat met één euro."
+      },
+      "optIn": {
+        "name": "Opt-in en opt-out",
+        "text": "Met opt-in houdt de broker 10% van elke winst in en vraag je terug wat te veel was. Met opt-out wordt niets ingehouden en geef je je winsten zelf aan."
+      },
+      "old": {
+        "name": "Gekocht voor 2026",
+        "text": "Alleen de winst sinds 31 december 2025 telt. Tot eind 2030 mag een hogere gemiddelde aankoopprijs worden gebruikt, maar nooit om een verlies te maken."
+      }
+    },
+    "source": {
+      "capitalGains": "Meerwaardebelasting: tarief en vrijstelling (in het Frans)",
+      "circular": "Circulaire 2026/C/74: winsten, verliezen en overdracht (in het Frans)",
+      "withholding": "Circulaire 2026/C/94: inhouding van 10%, opt-in en opt-out (in het Frans)",
+      "tob": "TOB: tarieven en maxima (in het Frans)",
+      "frenchTransactionTax": "Franse transactietaks (in het Frans)"
+    }
   },
   "chart": {
     "title": "De waarde en wat je betaalde",
@@ -279,6 +375,139 @@
     "deleteSure": "Ja, alles verwijderen",
     "cancel": "Annuleren",
     "about": "Over",
-    "code": "Lees de code op GitHub"
+    "code": "Lees de code op GitHub",
+    "tax": "De belastingpagina’s tonen",
+    "taxNote": "Voor wie in België belasting betaalt. Zet het uit als je het niet nodig hebt: je winst blijft dezelfde."
+  },
+  "nav": {
+    "label": "Pagina’s",
+    "plan": "Plan",
+    "tax": "Belasting"
+  },
+  "numberWrong": "Typ een getal zoals 12,50.",
+  "taxRefund": "Terugbetaalde belasting",
+  "plan": {
+    "title": "Je maandelijkse plan",
+    "empty": "Geef aan hoeveel je per maand in elk fonds wilt beleggen. Je ziet dan hoe ver je van die verdeling zit, en waar je volgende euro’s het meest helpen.",
+    "copy": "Mijn spaarplannen van {{month}} overnemen",
+    "next": "Zo verdeel je je volgende <0/>.",
+    "nextNote": "Zo kom je dichter bij je eigen doel, zonder iets te verkopen.",
+    "amount": "Te verdelen bedrag",
+    "split": "Fondsen in je plan",
+    "shares": "Nu {{actual}}, doel {{target}}.",
+    "targetOnly": "Doel {{target}}.",
+    "after": "Hierna: {{after}}.",
+    "splitNote": "Het streepje op elke balk is je doel. De percentages gaan over deze fondsen samen.",
+    "edit": "Mijn doel wijzigen",
+    "target": "Je doel per maand",
+    "monthly": "Samen {{amount}} per maand.",
+    "add": "Een fonds toevoegen",
+    "fund": "Fonds",
+    "other": "Een ander, met ISIN",
+    "name": "Naam",
+    "perMonth": "Euro per maand",
+    "addButton": "Toevoegen",
+    "removeName": "{{name}} verwijderen",
+    "isinWrong": "Deze ISIN is niet geldig of staat al in je plan. Een ISIN heeft 12 tekens, zoals IE00B4L5YC18.",
+    "stocks": "Losse aandelen",
+    "others": "Fondsen buiten je plan",
+    "ofAll": "{{share}} van al je beleggingen"
+  },
+  "saveback": {
+    "title": "Saveback",
+    "empty": "Er staan nog geen spaarplannen of Saveback in je bestand.",
+    "old": "Je bestand is van {{date}}. Importeer een nieuwer om deze maand te zien.",
+    "received": "Ontvangen in {{month}}",
+    "max": "van hoogstens {{amount}}",
+    "total": "Totaal ontvangen",
+    "plans": "Spaarplannen in {{month}}",
+    "reached": "Het minimum van {{amount}} is gehaald.",
+    "short": "Het minimum is {{amount}}: nog {{missing}} te gaan.",
+    "notRun": "Dit plan liep vorige maand, maar deze maand niet: {{names}}. Kijk het na in Trade Republic, tenzij je het hebt stopgezet.",
+    "months": "Maand per maand",
+    "monthPlans": "Plannen: {{amount}}",
+    "yes": "minimum gehaald",
+    "no": "onder het minimum",
+    "missing": "Niet uitgevoerd: {{names}}",
+    "all": "Alle maanden tonen",
+    "note": "Saveback wordt in het begin van een maand betaald voor de maand ervoor. De plannen van een maand bepalen dus de Saveback van de volgende.",
+    "conditions": "De voorwaarden wijzigen",
+    "conditionsNote": "Volgens de Belgische overeenkomst van Trade Republic, nagekeken op 29 december 2026. Trade Republic kan ze wijzigen: pas ze hier aan als dat nodig is.",
+    "maxField": "Maximum per maand",
+    "minimumField": "Minimum aan spaarplannen per maand"
+  },
+  "advice": {
+    "banner": "Verkopen en terugkopen kan je dit jaar belasting besparen",
+    "title": "Je vrijstelling gebruiken?",
+    "intro": "Je kunt verkopen met een winst die niet wordt belast en dezelfde aandelen terugkopen. Je aankoopprijs voor de belasting begint dan hoger. Of dat loont, hangt af van de kosten.",
+    "noRules": "De vrijstelling van {{year}} staat nog niet in de app, dus dit kan niet worden berekend.",
+    "unknown": "Een van je verkopen kan niet worden berekend, dus je vrijstelling is niet bekend.",
+    "fits": "Nog niet nuttig. Al je open winsten en verliezen samen zijn {{gain}}. Dat past in één jaarlijkse vrijstelling van {{exemption}}, dus je kunt wachten.",
+    "partly": "Er ontbreekt een koers, dus de app kan niet zeggen of al je winsten samen in één vrijstelling passen.",
+    "late": "De vrijstelling van {{year}} eindigt op 31 december. Wacht niet tot de laatste beursdagen.",
+    "gain": "Te realiseren winst",
+    "spread": "Geschatte spread",
+    "fee": "Kosten per order",
+    "fieldsNote": "Laat de winst leeg om al je ruimte te gebruiken, {{room}}. De spread is het verschil tussen de koop- en de verkoopprijs, in procent van de prijs.",
+    "noSpread": "Die telt pas mee als je er een typt: vergelijk beide prijzen in Trade Republic.",
+    "verdict": {
+      "useful": "Kan de moeite waard zijn",
+      "not-yet": "Nog niet nuttig",
+      "not-worth": "Niet de moeite: de kosten zijn hoger",
+      "no-gain": "Geen winst om te realiseren"
+    },
+    "sell": "Verkoop <0/> van je oudste aandelen voor <1/>, met een winst van <2/>, en koop er evenveel terug.",
+    "tob": "TOB, op de verkoop en de aankoop",
+    "french": "Franse taks op de aankoop",
+    "fees": "Kosten van twee orders",
+    "spreadCost": "Je geschatte spread",
+    "carry": "Overdracht die je verliest",
+    "breakEven": "De winst is {{share}} van het verkochte bedrag. Ze moet hoger zijn dan {{needed}} om de taksen en de spread te dekken, voor orderkosten.",
+    "heldBack": "Trade Republic zou eerst ongeveer <0/> inhouden. Dat vraag je daarna terug in je aangifte.",
+    "openGain": "Winst of verlies als je vandaag alles verkocht: <0/>.",
+    "rate": "TOB-tarief",
+    "rateUnknown": "Kies",
+    "see": "{{name}} bekijken",
+    "alone": "Beste resultaat eerst. Elke regel is berekend alsof het de enige van dit jaar is.",
+    "legal": "De fiscus zegt dat je zelf mag kiezen wanneer je je winsten realiseert. We vonden geen officiële tekst over meteen terugkopen, en de algemene antimisbruikregel blijft gelden.",
+    "legalLink": "Circulaire 2026/C/74, punt 101 (in het Frans)"
+  },
+  "summary": {
+    "title": "Jaaroverzicht {{year}}",
+    "about": "Verkopen: {{sales}}. Dividenden: {{dividends}}. Rentebetalingen: {{interest}}.",
+    "grossTax": "<0/> voor belasting, <1/> belasting",
+    "open": "Overzicht voor mijn aangifte openen",
+    "made": "Gemaakt op {{date}}, voor één rekening bij Trade Republic.",
+    "print": "Afdrukken of opslaan als PDF",
+    "download": "Downloaden als CSV",
+    "where": "Het bestand bevat je bedragen. Het wordt op dit toestel gemaakt en naar niemand gestuurd.",
+    "sales": "Verkopen",
+    "noSales": "Geen verkopen in {{year}}.",
+    "salesNote": "Kostprijs van je oudste aandelen eerst (FIFO). Kosten en taksen verlagen een belastbare winst nooit, dus ze zitten niet in deze cijfers.",
+    "lots": "Welke aandelen zijn verkocht",
+    "basis": {
+      "value-2025": "waarde op 31 december 2025",
+      "original-price": "hogere oorspronkelijke prijs"
+    },
+    "income": "Dividenden en rente",
+    "noIncome": "Geen dividenden of rente in {{year}}.",
+    "incomeNote": "Je bestand geeft één belastingbedrag per betaling. Het zegt niet welk deel buitenlands is en welk deel Belgisch.",
+    "total": "Totaal",
+    "csv": {
+      "type": "Type",
+      "date": "Datum",
+      "name": "Naam",
+      "isin": "ISIN",
+      "shares": "Aandelen",
+      "sold": "Verkocht op",
+      "bought": "Gekocht op",
+      "proceeds": "Ontvangen",
+      "cost": "Kostprijs (FIFO)",
+      "gain": "Winst of verlies",
+      "taxHeld": "Ingehouden belasting",
+      "tax": "Belasting",
+      "gross": "Voor belasting",
+      "net": "Na belasting"
+    }
   }
 }

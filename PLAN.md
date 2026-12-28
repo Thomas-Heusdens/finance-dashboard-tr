@@ -71,7 +71,7 @@ Each one ends with a demonstration and waits for approval.
 | 0 | Price test | **Done** (`price-test/RESULTS.md`) |
 | 1 | **Engine** (done): import, calculations, sell and rebuy, reconciliation | All tests pass, including the private check on the real export |
 | 2 | **Overview and holding detail** (done), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
-| 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** | Open tax points confirmed or marked as unconfirmed |
+| 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** (done) | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
 | 6 | **Release** | README, licence and security review finished |
@@ -97,16 +97,22 @@ No screens yet. The result is shown as a readable report in the terminal.
 - A new version of the app is used the next time it is opened.
 - Backup and restore comes with the settings of a later milestone. Until then the CSV itself is the backup.
 
+### Milestone 3: choices made
+
+- Three pages in a bar at the bottom: Overview, Plan (allocation and Saveback) and Tax. The tax pages can be switched off.
+- The tax rules were checked in the two official circulars, and their own examples are used as tests.
+- Targets, tax choices and typed refunds are stored on the device, and are not in the CSV. A backup file does not exist yet.
+- The yearly summary is a CSV with semicolons and decimal commas, and a page to print or save as PDF.
+
 ## Open points
 
 | Point | Needed for |
 |---|---|
 | How Round Up and stock splits look in the CSV | When they first appear in a real export |
-| Percentage for a period when a purchase was paid with money from a sale before that period. Until decided: "not available" | Milestone 3, for sales around New Year |
-| Which exemption is used first, and whether FIFO is per account (circular 2026/C/74) | Milestone 3 |
-| Trade Republic's opt-out deadline in Belgium | Milestone 3 |
-| Official view on repeated sell and rebuy | Milestone 3 |
-| How to record withheld tax that is refunded to another bank account | Milestone 3 |
+| The indexed exemption for 2027. Until it is published, the 2027 tax page says "not available" | January 2027 |
+| Trade Republic's opt-out deadline in Belgium: no published date found. The app says so | Each November |
+| Official view on buying back right after a sale: none found. The app says so | When one appears |
+| Backup and restore of targets, tax choices, answers and typed prices | Before the release |
 | Free source for company names, for the watchlist search | Milestone 5 |
 | Results dates: optional Eulerpool key or typed by hand | Milestone 5 |
 | ntfy or Telegram for alerts | Milestone 5 |

@@ -16,12 +16,12 @@
     "purchase-missing": "un achat manque dans votre fichier",
     "nothing-held": "rien en portefeuille",
     "nothing-paid": "rien payé",
-    "older-sale-money": "un achat a été payé avec l’argent d’une vente antérieure à cette période",
     "before-capital-gains-tax": "vendu avant l’existence de cette taxe",
     "reference-price-missing": "le cours du 31 décembre 2025 manque",
-    "reference-rule-unclear": "la règle officielle n’est pas claire pour ce cas",
     "rules-missing": "les règles de cette année ne sont pas encore dans l’app",
-    "other": "des données manquent"
+    "other": "des données manquent",
+    "tob-unknown": "choisissez d’abord le taux de TOB",
+    "no-room": "votre exonération de l’année est épuisée"
   },
   "welcome": {
     "title": "Voyez ce que vos investissements ont vraiment donné.",
@@ -60,7 +60,8 @@
     "wrong": "La première date doit précéder la dernière.",
     "note": "Pourcentages : votre gain divisé par la valeur au début plus l’argent ajouté, frais compris.",
     "percent": "Pourcentage",
-    "share": "= {{gain}} ÷ ({{start}} au début + {{added}} ajoutés)"
+    "share": "= {{gain}} ÷ ({{start}} au début + {{added}} ajoutés)",
+    "older": "Dont {{amount}} venant d’une vente antérieure à cette période. Seul ce pourcentage les compte comme ajoutés."
   },
   "went": "Où est allé mon argent",
   "own": "Argent personnel investi",
@@ -99,7 +100,102 @@
     "interest": "Taxe sur les intérêts",
     "gift": "Taxe sur les cadeaux",
     "unexplained": "Taxe inexpliquée",
-    "not-split": "Taxes sur les ordres"
+    "not-split": "Taxes sur les ordres",
+    "page": {
+      "title": "Impôt",
+      "off": "Les pages sur l’impôt sont désactivées.",
+      "on": "Les activer",
+      "year": "Année",
+      "account": "Pour ce compte Trade Republic uniquement. Les gains dans une autre banque utilisent la même exonération.",
+      "unexplained": "Une taxe sur l’une de vos ventes n’a pas pu être expliquée : les 10 % retenus peuvent être incomplets.",
+      "realised": "Vos ventes en {{year}}",
+      "gains": "Ventes avec un gain",
+      "losses": "Ventes avec une perte",
+      "net": "Gain net réalisé",
+      "exemption": "Votre exonération",
+      "carriedIn": "Reporté des années précédentes",
+      "usedCarried": "Utilisé sur ce report, toujours en premier",
+      "yearly": "Exonération de l’année",
+      "usedYearly": "Utilisé",
+      "lossRoom": "Marge grâce à vos pertes",
+      "room": "Gain encore possible sans impôt",
+      "unused": "Non utilisé",
+      "carryNow": "Si vous ne vendez plus rien, {{amount}} s’ajoutent à votre exonération de {{next}}.",
+      "carryThen": "{{amount}} se sont ajoutés à votre exonération de {{next}}.",
+      "tax": "Impôt sur les plus-values",
+      "due": "Impôt dû, 10 % au-delà de l’exonération",
+      "withheld": "Retenu par Trade Republic",
+      "claimBack": "Vous pouvez récupérer",
+      "toPay": "Encore à payer",
+      "claimNote": "Vous le récupérez dans votre déclaration, en y indiquant ces gains.",
+      "payNote": "Vous le déclarez et le payez via votre déclaration.",
+      "rebuys": "Vendu et racheté en {{year}}",
+      "rebuyCosts": "Frais de ces ordres",
+      "words": "Que veulent dire ces mots ?",
+      "sources": "D’où viennent ces règles ?",
+      "checked": "Vérifié le 29 décembre 2026."
+    },
+    "say": {
+      "none": "Vous n’avez encore rien vendu en {{year}}.",
+      "nonePast": "Vous n’avez rien vendu en {{year}}.",
+      "before": "Il n’y avait pas encore d’impôt sur les plus-values en {{year}}.",
+      "unknown": "Votre gain de {{year}} ne peut pas encore être calculé.",
+      "free": "Vous avez réalisé un gain de <0/> en {{year}}. Il tient dans votre exonération : aucun impôt n’est dû.",
+      "due": "Vous avez réalisé un gain de <0/> en {{year}}. Environ <1/> d’impôt est dû.",
+      "loss": "Vous avez réalisé une perte de <0/> en {{year}}. Aucun impôt n’est dû.",
+      "noRules": "Vous avez réalisé un gain de <0/> en {{year}}. L’exonération de {{year}} n’est pas encore dans l’app."
+    },
+    "status": {
+      "title": "Comment l’impôt est traité en {{year}}",
+      "in": "Retenu à chaque vente (opt-in)",
+      "out": "Je le déclare moi-même (opt-out)",
+      "inNote": "C’est la règle standard. Le courtier retient 10 % de chaque gain, sans tenir compte de votre exonération ni de vos pertes.",
+      "outNote": "Rien n’est retenu. Vous déclarez vous-même vos gains dans votre déclaration.",
+      "deadline": "Vous voulez changer pour {{next}} ? Un changement ne prend effet qu’avec une nouvelle année : vérifiez maintenant le délai chez Trade Republic. Nous n’avons trouvé aucune date publiée."
+    },
+    "refund": {
+      "title": "Le fisc m’a remboursé",
+      "text": "Indiquez uniquement la part de cet impôt. Elle arrive sur votre propre compte bancaire, donc jamais dans votre fichier. Elle s’ajoute à votre gain total.",
+      "amount": "Montant en euros",
+      "day": "Reçu le",
+      "save": "Enregistrer",
+      "done": "Remboursé : {{amount}}, le {{date}}",
+      "wrong": "Indiquez un montant comme 12,50 et une date qui n’est pas dans le futur.",
+      "tooMuch": "Pas plus que les {{amount}} retenus en {{year}}."
+    },
+    "word": {
+      "fifo": {
+        "name": "FIFO",
+        "text": "Premier entré, premier sorti : quand vous vendez, vos titres les plus anciens comptent comme vendus en premier. Cela se fait par compte-titres."
+      },
+      "tob": {
+        "name": "TOB",
+        "text": "La taxe belge sur chaque achat et chaque vente. Le taux dépend du type de placement."
+      },
+      "exemption": {
+        "name": "Exonération",
+        "text": "La part de vos gains annuels qui n’est pas imposée. Les pertes de la même année sont d’abord déduites de vos gains."
+      },
+      "carry": {
+        "name": "Report",
+        "text": "Si vous utilisez peu ou pas votre exonération annuelle, jusqu’à 1.000 € s’ajoutent à celle de l’année suivante. Chaque euro utilisé la réduit d’un euro."
+      },
+      "optIn": {
+        "name": "Opt-in et opt-out",
+        "text": "Avec l’opt-in, le courtier retient 10 % de chaque gain et vous récupérez le surplus. Avec l’opt-out, rien n’est retenu et vous déclarez vos gains vous-même."
+      },
+      "old": {
+        "name": "Acheté avant 2026",
+        "text": "Seul le gain depuis le 31 décembre 2025 compte. Jusqu’à fin 2030, un prix d’achat moyen plus élevé peut être utilisé, mais jamais pour créer une perte."
+      }
+    },
+    "source": {
+      "capitalGains": "Impôt sur les plus-values : taux et exonération",
+      "circular": "Circulaire 2026/C/74 : gains, pertes et report",
+      "withholding": "Circulaire 2026/C/94 : retenue de 10 %, opt-in et opt-out",
+      "tob": "TOB : taux et plafonds",
+      "frenchTransactionTax": "Taxe française sur les transactions financières"
+    }
   },
   "chart": {
     "title": "La valeur et ce que vous avez payé",
@@ -279,6 +375,139 @@
     "deleteSure": "Oui, tout supprimer",
     "cancel": "Annuler",
     "about": "À propos",
-    "code": "Lire le code sur GitHub"
+    "code": "Lire le code sur GitHub",
+    "tax": "Afficher les pages sur l’impôt",
+    "taxNote": "Pour les personnes imposées en Belgique. Désactivez-les si vous n’en avez pas besoin : votre gain reste le même."
+  },
+  "nav": {
+    "label": "Pages",
+    "plan": "Plan",
+    "tax": "Impôt"
+  },
+  "numberWrong": "Tapez un nombre comme 12,50.",
+  "taxRefund": "Impôt remboursé",
+  "plan": {
+    "title": "Votre plan mensuel",
+    "empty": "Indiquez combien vous voulez investir par mois dans chaque fonds. Vous voyez alors l’écart avec cette répartition, et où vos prochains euros aident le plus.",
+    "copy": "Reprendre mes plans de {{month}}",
+    "next": "Voici comment répartir vos prochains <0/>.",
+    "nextNote": "Cela vous rapproche de votre propre objectif, sans rien vendre.",
+    "amount": "Montant à répartir",
+    "split": "Fonds de votre plan",
+    "shares": "{{actual}} actuellement, objectif {{target}}.",
+    "targetOnly": "Objectif {{target}}.",
+    "after": "Ensuite : {{after}}.",
+    "splitNote": "Le repère sur chaque barre est votre objectif. Les pourcentages portent sur ces fonds ensemble.",
+    "edit": "Modifier mon objectif",
+    "target": "Votre objectif par mois",
+    "monthly": "Ensemble {{amount}} par mois.",
+    "add": "Ajouter un fonds",
+    "fund": "Fonds",
+    "other": "Un autre, par ISIN",
+    "name": "Nom",
+    "perMonth": "Euros par mois",
+    "addButton": "Ajouter",
+    "removeName": "Retirer {{name}}",
+    "isinWrong": "Cet ISIN n’est pas valable ou figure déjà dans votre plan. Un ISIN compte 12 caractères, comme IE00B4L5YC18.",
+    "stocks": "Actions individuelles",
+    "others": "Fonds hors de votre plan",
+    "ofAll": "{{share}} de tous vos investissements"
+  },
+  "saveback": {
+    "title": "Saveback",
+    "empty": "Il n’y a pas encore de plan d’épargne ni de Saveback dans votre fichier.",
+    "old": "Votre fichier date du {{date}}. Importez-en un plus récent pour voir ce mois-ci.",
+    "received": "Reçu en {{month}}",
+    "max": "sur {{amount}} au maximum",
+    "total": "Reçu au total",
+    "plans": "Plans d’épargne en {{month}}",
+    "reached": "Le minimum de {{amount}} est atteint.",
+    "short": "Le minimum est de {{amount}} : il manque {{missing}}.",
+    "notRun": "Ce plan a été exécuté le mois dernier, mais pas ce mois-ci : {{names}}. Vérifiez-le dans Trade Republic, sauf si vous l’avez arrêté.",
+    "months": "Mois par mois",
+    "monthPlans": "Plans : {{amount}}",
+    "yes": "minimum atteint",
+    "no": "sous le minimum",
+    "missing": "Non exécuté : {{names}}",
+    "all": "Afficher tous les mois",
+    "note": "Le Saveback est versé au début du mois pour le mois précédent. Les plans d’un mois décident donc du Saveback du mois suivant.",
+    "conditions": "Modifier les conditions",
+    "conditionsNote": "Selon le contrat belge de Trade Republic, vérifié le 29 décembre 2026. Trade Republic peut les changer : adaptez-les ici si nécessaire.",
+    "maxField": "Maximum par mois",
+    "minimumField": "Minimum de plans d’épargne par mois"
+  },
+  "advice": {
+    "banner": "Vendre et racheter peut vous éviter de l’impôt cette année",
+    "title": "Utiliser votre exonération ?",
+    "intro": "Vous pourriez vendre avec un gain non imposé, puis racheter les mêmes titres. Votre prix d’achat fiscal repart alors plus haut. L’intérêt dépend des frais.",
+    "noRules": "L’exonération de {{year}} n’est pas encore dans l’app : ce calcul est impossible pour l’instant.",
+    "unknown": "L’une de vos ventes ne peut pas être calculée : votre exonération n’est donc pas connue.",
+    "fits": "Pas encore utile. Tous vos gains et pertes latents ensemble : {{gain}}. Cela tient dans une seule exonération annuelle de {{exemption}} : vous pouvez attendre.",
+    "partly": "Un cours manque : l’app ne peut pas dire si tous vos gains ensemble tiennent dans une seule exonération.",
+    "late": "L’exonération de {{year}} prend fin le 31 décembre. N’attendez pas les derniers jours de bourse.",
+    "gain": "Gain à réaliser",
+    "spread": "Écart estimé (spread)",
+    "fee": "Frais par ordre",
+    "fieldsNote": "Laissez le gain vide pour utiliser toute votre marge, {{room}}. Le spread est l’écart entre le prix d’achat et le prix de vente, en pourcentage du prix.",
+    "noSpread": "Il n’est pas compté tant que vous n’en indiquez pas : comparez les deux prix dans Trade Republic.",
+    "verdict": {
+      "useful": "Peut valoir la peine",
+      "not-yet": "Pas encore utile",
+      "not-worth": "Pas intéressant : les frais sont plus élevés",
+      "no-gain": "Pas de gain à réaliser"
+    },
+    "sell": "Vendre <0/> de vos titres les plus anciens pour <1/>, avec un gain de <2/>, puis en racheter autant.",
+    "tob": "TOB, sur la vente et sur l’achat",
+    "french": "Taxe française sur l’achat",
+    "fees": "Frais de deux ordres",
+    "spreadCost": "Votre spread estimé",
+    "carry": "Report que vous perdriez",
+    "breakEven": "Le gain représente {{share}} du montant vendu. Il doit dépasser {{needed}} pour couvrir les taxes et le spread, avant les frais d’ordre.",
+    "heldBack": "Trade Republic retiendrait d’abord environ <0/>. Vous le récupérez ensuite dans votre déclaration.",
+    "openGain": "Gain ou perte si vous vendiez tout aujourd’hui : <0/>.",
+    "rate": "Taux de TOB",
+    "rateUnknown": "Choisir",
+    "see": "Voir {{name}}",
+    "alone": "Meilleur résultat d’abord. Chaque ligne est calculée comme si c’était la seule opération de l’année.",
+    "legal": "Le fisc dit que vous pouvez choisir le moment où vous réalisez vos gains. Nous n’avons trouvé aucun texte officiel sur un rachat immédiat, et la règle générale anti-abus reste applicable.",
+    "legalLink": "Circulaire 2026/C/74, point 101"
+  },
+  "summary": {
+    "title": "Résumé annuel {{year}}",
+    "about": "Ventes : {{sales}}. Dividendes : {{dividends}}. Paiements d’intérêts : {{interest}}.",
+    "grossTax": "<0/> avant impôt, <1/> d’impôt",
+    "open": "Ouvrir le résumé pour ma déclaration",
+    "made": "Établi le {{date}}, pour un seul compte Trade Republic.",
+    "print": "Imprimer ou enregistrer en PDF",
+    "download": "Télécharger en CSV",
+    "where": "Le fichier contient vos montants. Il est créé sur cet appareil et n’est envoyé à personne.",
+    "sales": "Ventes",
+    "noSales": "Aucune vente en {{year}}.",
+    "salesNote": "Coût de vos titres les plus anciens d’abord (FIFO). Les frais et taxes ne réduisent jamais un gain imposable : ils ne sont pas dans ces chiffres.",
+    "lots": "Quels titres ont été vendus",
+    "basis": {
+      "value-2025": "valeur au 31 décembre 2025",
+      "original-price": "prix d’origine plus élevé"
+    },
+    "income": "Dividendes et intérêts",
+    "noIncome": "Pas de dividendes ni d’intérêts en {{year}}.",
+    "incomeNote": "Votre fichier donne un seul montant d’impôt par paiement. Il ne dit pas quelle part est étrangère et quelle part est belge.",
+    "total": "Total",
+    "csv": {
+      "type": "Type",
+      "date": "Date",
+      "name": "Nom",
+      "isin": "ISIN",
+      "shares": "Titres",
+      "sold": "Vendu le",
+      "bought": "Acheté le",
+      "proceeds": "Reçu",
+      "cost": "Coût (FIFO)",
+      "gain": "Gain ou perte",
+      "taxHeld": "Impôt retenu",
+      "tax": "Impôt",
+      "gross": "Avant impôt",
+      "net": "Après impôt"
+    }
   }
 }

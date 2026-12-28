@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { snapshot } from '../../engine/snapshot.ts';
 import type { Answers, Attention, RowMeaning, Tx } from '../../engine/types.ts';
 import { dec } from '../../money.ts';
-import { belgium } from '../../tax/be/index.ts';
 import { readPrice } from '../data/prices.ts';
 import { useApp } from '../data/store.tsx';
 import { TxName, useAmount, useFormats } from '../parts/shared.tsx';
@@ -24,8 +23,8 @@ function withAnswer(old: Answers, a: Attention, option: string, value?: string):
 
 export function QuestionsScreen() {
   const { t } = useTranslation();
-  const { ledger, prices, today, answers, answer } = useApp();
-  const attention = useMemo(() => (ledger ? snapshot(ledger, prices, today, belgium(prices)).attention : []), [ledger, prices, today]);
+  const { ledger, prices, today, tax, answers, answer } = useApp();
+  const attention = useMemo(() => (ledger ? snapshot(ledger, prices, today, tax).attention : []), [ledger, prices, today, tax]);
   const byId = useMemo(() => new Map((ledger?.txs ?? []).map((tx) => [tx.id, tx])), [ledger]);
   const option = (o: string) => t(`questions.option.${o}`);
   const given = [

@@ -81,6 +81,8 @@ export interface Answers {
   gifts?: Record<string, string | null>;
   /** Key of the pair -> is it a rebuy? */
   rebuys?: Record<string, boolean>;
+  /** Tax year -> withheld tax that the tax office paid back, outside this account. */
+  refunds?: Record<string, { amount: string; date: string }>;
 }
 
 /** The part of a sale that was bought back. */
@@ -95,9 +97,13 @@ export interface Rebuy {
   cost: Decimal;
 }
 
+/** Withheld tax paid back by the tax office. It never passes through the account, so it is not a transaction. */
+export interface Refund { year: number; date: string; amount: Decimal }
+
 /** Everything the calculations need, in time order. */
 export interface Ledger {
   txs: Tx[];
+  refunds: Refund[];
   sources: Map<string, OrderSource>;
   rebuys: Rebuy[];
   attention: Attention[];

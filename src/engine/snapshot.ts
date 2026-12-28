@@ -2,7 +2,7 @@ import { buildPosition } from './lots.ts';
 import type { Lot, SaleRecord } from './lots.ts';
 import type { RebuyBenefit, TaxKind, TaxModule } from './tax.ts';
 import { cashEffect } from './types.ts';
-import type { Attention, Ledger, Maybe, OrderSource, PriceLookup, Rebuy, Trade } from './types.ts';
+import type { Attention, Ledger, Maybe, OrderSource, PriceLookup, Trade } from './types.ts';
 import { Decimal, ZERO, dec, sum } from '../money.ts';
 
 const yes = (value: Decimal): Maybe => ({ ok: true, value });
@@ -23,6 +23,7 @@ export interface Holding {
   realCost: Decimal;
   taxCost: Decimal;
   realLots: Lot[];
+  taxLots: Lot[];
   price: Maybe;
   priceDate: string | null;
   exchange: string | null;
@@ -65,6 +66,8 @@ export interface Totals {
   totalPaid: Decimal;
   taxes: Partial<Record<TaxKind | 'dividend' | 'interest' | 'gift', Decimal>>;
   allTaxes: Decimal;
+  /** Withheld tax that the tax office paid back. Part of the total gain. */
+  taxRefunds: Decimal;
   otherAccountCosts: Decimal;
   marketGain: Maybe;
   saveback: Decimal;
@@ -97,30 +100,48 @@ export interface Snapshot {
 /**
  * Own money invested. A purchase first uses the money of earlier real sales; only the rest is new money.
  * The money of a rebought sale is reserved for its rebuy.
+ *
+ * `older` is the sale money from before `from` that paid for purchases since then. Money of a sale inside the
+ * period is used first, because it was already part of the value at the start.
  */
-function ownMoney(ledger: Ledger, txs: Ledger['txs'], rebuys: Rebuy[]) {
+export function ownMoney(ledger: Ledger, day: string, from = '') {
+  const txs = ledger.txs.filter((t) => t.date <= day);
+  const dates = new Map(txs.map((t) => [t.id, t.date]));
+  const rebuys = ledger.rebuys.filter((r) => dates.has(r.sellId) && dates.has(r.buyId));
   let cash = ZERO;
   let reusable = ZERO;
   let own = ZERO;
+  let inside = ZERO;
+  let older = ZERO;
   for (const tx of txs) {
     cash = cash.plus(cashEffect(tx));
     if (tx.kind === 'sell') {
-      reusable = reusable.plus(tx.amount).minus(sum(rebuys.filter((r) => r.sellId === tx.id).map((r) => r.proceeds)));
+      const free = tx.amount.minus(sum(rebuys.filter((r) => r.sellId === tx.id).map((r) => r.proceeds)));
+      reusable = reusable.plus(free);
+      if (tx.date >= from) inside = inside.plus(free);
     } else if (tx.kind === 'buy') {
       const source = ledger.sources.get(tx.id);
       if (source === 'saveback' || source === 'gift') continue;
-      const reserved = sum(rebuys.filter((r) => r.buyId === tx.id).map((r) => r.proceeds));
+      const mine = rebuys.filter((r) => r.buyId === tx.id);
+      const reserved = sum(mine.map((r) => r.proceeds));
+      if (tx.date >= from) {
+        older = older.plus(sum(mine.filter((r) => (dates.get(r.sellId) ?? '') < from).map((r) => Decimal.min(r.proceeds, r.cost))));
+      }
       let toPay = tx.amount.neg().minus(reserved);
       // Rebought cheaper: what is left of the sale can pay for other purchases.
       if (toPay.lt(0)) { reusable = reusable.minus(toPay); toPay = ZERO; }
       const used = Decimal.min(reusable, toPay);
       reusable = reusable.minus(used);
       own = own.plus(toPay).minus(used);
+      const fresh = Decimal.max(Decimal.min(inside, used), ZERO);
+      inside = inside.minus(fresh);
+      if (tx.date >= from) older = older.plus(used).minus(fresh);
     } else if ((tx.kind === 'transfer' || tx.kind === 'card') && tx.amount.lt(0)) {
       reusable = Decimal.min(reusable, Decimal.max(cash, ZERO));
+      inside = Decimal.min(inside, reusable);
     }
   }
-  return { own, reusable };
+  return { own, reusable, older };
 }
 
 /** Everything the app shows, as it was at the end of one day. */
@@ -139,7 +160,7 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
   const holdings = [...new Set(trades.map((t) => t.isin))].map((isin): Holding => {
     const mine = trades.filter((t) => t.isin === isin);
     const buys = mine.filter((t) => t.kind === 'buy');
-    const position = buildPosition(mine, rebuys.filter((r) => r.isin === isin));
+    const position = buildPosition(mine, rebuys.filter((r) => r.isin === isin), tax?.referenceDay);
     sales.push(...position.sales);
     const taxes: Holding['taxes'] = {};
     for (const t of mine) {
@@ -184,7 +205,7 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
       isin, name: last?.name ?? isin, assetClass: last?.assetClass ?? '', shares, closed: shares.isZero(),
       firstPurchase: (buys[0] ?? mine[0])?.date ?? '',
       averagePrice: shares.isZero() ? no('nothing-held') : yes(realCost.div(shares)),
-      realCost, taxCost: sum(position.taxLots.map((l) => l.cost)), realLots: position.realLots,
+      realCost, taxCost: sum(position.taxLots.map((l) => l.cost)), realLots: position.realLots, taxLots: position.taxLots,
       price, priceDate: found?.ok ? found.date : null, exchange: found?.ok ? found.exchange : null, value,
       purchases, proceeds, purchaseBase, bySource, orderFees, purchaseTaxes, taxes,
       dividends: sum(dividends.map((d) => d.amount)), dividendTax: sum(dividends.map((d) => d.tax.neg())),
@@ -208,7 +229,7 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
   const proceeds = sum(holdings.map((h) => h.proceeds));
   const purchasesByClass: Totals['purchasesByClass'] = {};
   for (const h of holdings) purchasesByClass[h.assetClass] = (purchasesByClass[h.assetClass] ?? ZERO).plus(h.purchases);
-  const { own, reusable } = ownMoney(ledger, txs, rebuys);
+  const { own, reusable } = ownMoney(ledger, day);
   const orderFees = sum(holdings.map((h) => h.orderFees));
   const purchaseTaxes = sum(holdings.map((h) => h.purchaseTaxes));
   addTax(taxTotals, 'dividend', total((t) => (t.kind === 'dividend' ? t.tax.neg() : null)));
@@ -230,7 +251,8 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
   const oversold = sales.some((s) => s.missing.gt(0));
   const marketGain = oversold ? no('purchase-missing') : map(portfolioValue, (v) => v.plus(proceeds).minus(purchases));
   const gainBeforeCosts = map(marketGain, (m) => m.plus(gifts).plus(dividends).plus(interest));
-  const totalGain = map(gainBeforeCosts, (g) => g.minus(orderFees).minus(allTaxes));
+  const taxRefunds = sum(ledger.refunds.filter((r) => r.date <= day).map((r) => r.amount));
+  const totalGain = map(gainBeforeCosts, (g) => g.minus(orderFees).minus(allTaxes).plus(taxRefunds));
   const totalPaid = own.plus(orderFees).plus(purchaseTaxes);
   const unclassified = total((t) => (t.kind === 'unclassified' ? cashEffect(t) : null));
 
@@ -241,7 +263,8 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
     reconciliation = { status: 'not-possible', reason: 'rows-need-an-answer' };
   } else {
     const left = portfolioValue.value.plus(cash).minus(transfersIn.minus(transfersOut).minus(cardSpending));
-    const right = totalGain.value.minus(otherAccountCosts);
+    // A refund went to another bank account, so it is not in the value or the cash here.
+    const right = totalGain.value.minus(taxRefunds).minus(otherAccountCosts);
     const difference = left.minus(right);
     reconciliation = { status: difference.abs().gt(dec('0.05')) ? 'off' : 'ok', left, right, difference };
   }
@@ -261,7 +284,7 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
     totals: {
       cash, deposits: transfersIn, withdrawals: transfersOut, cardSpending, portfolioValue, purchases, purchasesByClass, proceeds,
       ownMoney: own, reusable, roundUp: sum(holdings.map((h) => h.bySource.roundup ?? ZERO)), orderFees, purchaseTaxes, totalPaid,
-      taxes: taxTotals, allTaxes, otherAccountCosts, marketGain, saveback, otherGifts, gifts, dividends, interest,
+      taxes: taxTotals, allTaxes, taxRefunds, otherAccountCosts, marketGain, saveback, otherGifts, gifts, dividends, interest,
       totalGain, gainBeforeCosts, totalGainPct: ratio(totalGain, totalPaid), gainBeforeCostsPct: ratio(gainBeforeCosts, own), unclassified,
     },
   };
