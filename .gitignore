@@ -1,0 +1,13 @@
+# Personal data: never commit
+private/
+*.csv
+!sample.csv
+!**/sample.csv
+.env*
+*.backup.json
+*-backup*.json
+backups/
+
+# Tools
+node_modules/
+dist/

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit that contains personal data or keys.
+exec node scripts/check-private.mjs

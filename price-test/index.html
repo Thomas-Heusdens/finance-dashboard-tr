@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price test</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1.5rem 1rem; color: #1c2320; background: #fbfbf9; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; } h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  p { margin: .25rem 0 1rem; max-width: 65ch; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid #dcdfda; vertical-align: top; }
+  .yes { color: #17633a; font-weight: 600; } .no { color: #a12622; font-weight: 600; }
+  button { font: inherit; padding: .6rem 1rem; border: 1px solid #1c2320; border-radius: 6px; background: #1c2320; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+</style>
+<h1>Price test: what works inside a browser?</h1>
+<p>A provider can work from a script and still be blocked here. The app runs in a browser, so this page decides.</p>
+<h2>1. Browser access, no key needed</h2>
+<div class="wrap"><table id="access"><thead><tr><th>Provider<th>Readable by a web app?<th>Detail</thead><tbody></tbody></table></div>
+<h2>2. Real prices with your keys</h2>
+<p id="keyinfo"></p>
+<button id="go" disabled>Test my keys in the browser</button>
+<div class="wrap"><table id="real"><thead><tr><th>Provider<th>Result<th>Detail</thead><tbody></tbody></table></div>
+<script type="module" src="/page.js"></script>
+</html>

@@ -1,0 +1,104 @@
+# Plan
+
+The money, tax and privacy rules are in `docs/rules.md`. This file says how the app is built, and in what order.
+
+## How it fits together
+
+```
+Trade Republic CSV ──> the app, on your device ──> your numbers
+                              ^
+                              | plain price files, same website
+                              |
+        daily GitHub job ─────┘ <── Sparcero (Tradegate prices in euros)
+```
+
+- **The app** is a set of static files on GitHub Pages. Your CSV never leaves your device.
+- **The daily job** runs on GitHub's computers. It has the only market data key and never sees anyone's CSV.
+
+## Tools
+
+Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, Recharts, Vitest and
+Playwright, as proposed in the brief. No reason found to change them.
+
+**Reading the CSV: use `libtraderepublic` 0.3.0 (MIT), fixed to that exact version.** It uses exact decimals, never
+drops an unknown row silently, works in a browser, and was updated in December 2026. It is young and has one
+maintainer, so it stays behind our own import module and can be replaced. That module:
+
+1. removes personal fields before the library sees the file;
+2. adds what the library does not know: gifted stock (`REFERRAL`), card ordering fee, savings plans, tax split;
+3. turns the result into our own transaction types, the only ones the rest of the app uses.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `src/engine/` | Calculations: pure functions, no screens or network |
+| `src/import/` | CSV to clean transactions |
+| `src/prices/` | Reading price files, one interface so the source can be replaced |
+| `src/tax/be/` | Belgian rules and the yearly config file |
+| `scripts/` | Terminal report and privacy check |
+| `src/app/` | Screens, translations, storage |
+| `jobs/prices/` | The daily price job |
+| `price-test/` | Milestone 0, kept as a record |
+| `private/` | Your real data. Never committed |
+
+## The daily price job
+
+- **Source:** Tradegate prices from Sparcero. In the test it covered every security, and every real purchase price fell
+  within that day's range.
+- **When:** once per trading day in the evening, after Tradegate closes, at an odd minute as Sparcero asks.
+- **What it publishes:** one small file with the latest price of about 7,500 securities (about 67 KB), and the history
+  split over about 64 files (about 10 MB in total, estimated). The app keeps what it has already downloaded.
+- **Safety check:** if far fewer securities arrive than the day before, or the format is wrong, it publishes nothing.
+  The previous prices stay, with their date.
+- **Key:** stored as a GitHub Secret.
+
+Known limits:
+
+- No history before September 2025. Older charts say "not available".
+- Prices are not adjusted for stock splits. The app must know about a split to stay correct, and asks if unsure.
+- GitHub can start scheduled jobs late, and switches them off after 60 days without activity in the repo. The app shows
+  the date of the last prices and warns when they are old.
+- If the job stops, prices stop for everyone. A price can always be typed by hand.
+
+## Milestones
+
+Each one ends with a demonstration and waits for approval.
+
+| # | What | Done when |
+|---|---|---|
+| 0 | Price test | **Done** (`price-test/RESULTS.md`) |
+| 1 | **Engine** (done): import, calculations, sell and rebuy, reconciliation | All tests pass, including the private check on the real export |
+| 2 | **Overview and holding detail**, daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
+| 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** | Open tax points confirmed or marked as unconfirmed |
+| 4 | **Projection** | Three scenarios shown as a range |
+| 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
+| 6 | **Release** | README, licence and security review finished |
+
+### Milestone 1 in steps
+
+1. Set up the project and Git. Before the first commit, add the check that blocks IBANs and API keys.
+2. Write the invented `sample.csv`: savings plans, a gift, Saveback, interest, a dividend, a sale, a sell and rebuy.
+3. Import: clean, remove duplicates, link gifts and Saveback, "Needs your attention" list.
+4. Calculations: cash, own money, costs, gains, percentages, periods, closed positions.
+5. Sell and rebuy with the two cost records, tested with the example in `docs/rules.md`.
+6. Reconciliation check.
+7. Private check on the real export, kept in `private/`.
+
+No screens yet. The result is shown as a readable report in the terminal.
+
+## Open points
+
+| Point | Needed for |
+|---|---|
+| How Round Up and stock splits look in the CSV | When they first appear in a real export |
+| Percentage for a period (this year, month): divide by what? Not defined yet | Milestone 2 |
+| Which exemption is used first, and whether FIFO is per account (circular 2026/C/74) | Milestone 3 |
+| Trade Republic's opt-out deadline in Belgium | Milestone 3 |
+| Official view on repeated sell and rebuy | Milestone 3 |
+| How to record withheld tax that is refunded to another bank account | Milestone 3 |
+| Free source for company names, for the watchlist search | Milestone 5 |
+| Results dates: optional Eulerpool key or typed by hand | Milestone 5 |
+| ntfy or Telegram for alerts | Milestone 5 |
+
+**Later, not now:** adding a savings account from another bank.

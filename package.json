@@ -1,0 +1,31 @@
+{
+  "name": "finance-dashboard-tr",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project public",
+    "test:private": "vitest run --project private",
+    "report": "node scripts/report.ts",
+    "check:private": "node scripts/check-private.mjs --all"
+  },
+  "dependencies": {
+    "decimal.js": "10.6.0",
+    "libtraderepublic": "0.3.0",
+    "papaparse": "5.7.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/papaparse": "5.5.3",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
