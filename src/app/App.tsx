@@ -1,0 +1,61 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StoreProvider, useApp } from './data/store.tsx';
+import { Hidden, Icon, useFormats } from './parts/shared.tsx';
+import { HoldingScreen } from './screens/Holding.tsx';
+import { OverviewScreen } from './screens/Overview.tsx';
+import { QuestionsScreen } from './screens/Questions.tsx';
+import { SettingsScreen } from './screens/Settings.tsx';
+import { WelcomeScreen } from './screens/Welcome.tsx';
+
+const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l); }, () => location.hash);
+
+export const App = () => <StoreProvider><Frame /></StoreProvider>;
+
+function Frame() {
+  const { t, i18n } = useTranslation();
+  const app = useApp();
+  const [, screen = '', id = ''] = useHash().split('/');
+  const hidden = app.settings.hidden ?? false;
+  const { theme } = app.settings;
+  useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
+  useEffect(() => { if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme; }, [theme]);
+  // A new page starts at the top; going back to the overview keeps the place.
+  useEffect(() => { if (screen) scrollTo(0, 0); }, [screen, id]);
+
+  if (!app.ready) return <main aria-busy="true"><p className="sr">{t('loading')}</p><div className="skeleton" /><div className="skeleton short" /></main>;
+  const home = screen === '';
+  const content = screen === 'settings' ? <SettingsScreen />
+    : !app.ledger ? <WelcomeScreen />
+    : screen === 'holding' ? <HoldingScreen key={id} isin={decodeURIComponent(id)} />
+    : screen === 'questions' ? <QuestionsScreen /> : <OverviewScreen />;
+  return (
+    <Hidden value={hidden}>
+      {(app.ledger || !home) && <header className="topbar">
+        {home ? <span className="grow">{app.sample && t('sample')}</span>
+          : <a className="back grow" href="#/"><Icon><path d="M14.5 5.5 8 12l6.5 6.5" /></Icon>{t('back')}</a>}
+        {app.sample && home && <button type="button" className="text" onClick={() => app.showSample(false)}>{t('leaveSample')}</button>}
+        <button type="button" className="icon" aria-pressed={hidden} aria-label={t('hide')} title={t(hidden ? 'show' : 'hide')} onClick={() => app.updateSettings({ hidden: !hidden })}>
+          <Icon><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" />{hidden && <path d="M4 4 20 20" />}</Icon>
+        </button>
+        {screen !== 'settings' && <a className="icon" href="#/settings" aria-label={t('settings')} title={t('settings')}>
+          <Icon><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></Icon>
+        </a>}
+      </header>}
+      <Notices />
+      {content}
+    </Hidden>
+  );
+}
+
+function Notices() {
+  const { t } = useTranslation();
+  const f = useFormats();
+  const app = useApp();
+  const old = !app.sample && app.ledger && app.updated && (Date.parse(app.today) - Date.parse(app.updated.slice(0, 10))) / 86_400_000 > 6;
+  return <>
+    {app.storageFailed && <p className="notice wide" role="alert">{t('welcome.storage')}</p>}
+    {app.priceState === 'failed' && !app.sample && <p className="notice wide" role="status">{t('prices.failed')}</p>}
+    {old && app.updated && <p className="notice wide" role="status">{t('prices.old', { date: f.date(app.updated.slice(0, 10)) })}</p>}
+  </>;
+}

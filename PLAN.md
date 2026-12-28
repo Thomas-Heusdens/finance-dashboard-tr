@@ -17,8 +17,8 @@ Trade Republic CSV ──> the app, on your device ──> your numbers
 
 ## Tools
 
-Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, Recharts, Vitest and
-Playwright, as proposed in the brief. No reason found to change them.
+Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, Recharts, and Vitest,
+as proposed in the brief. Playwright is not used yet: screens are checked by hand in a browser.
 
 **Reading the CSV: use `libtraderepublic` 0.3.0 (MIT), fixed to that exact version.** It uses exact decimals, never
 drops an unknown row silently, works in a browser, and was updated in December 2026. It is young and has one
@@ -48,7 +48,7 @@ maintainer, so it stays behind our own import module and can be replaced. That m
   within that day's range.
 - **When:** once per trading day in the evening, after Tradegate closes, at an odd minute as Sparcero asks.
 - **What it publishes:** one small file with the latest price of about 7,500 securities (about 67 KB), and the history
-  split over about 64 files (about 10 MB in total, estimated). The app keeps what it has already downloaded.
+  split over 64 files (14 MB in total, about 65 KB each to download). The app keeps what it has already downloaded.
 - **Safety check:** if far fewer securities arrive than the day before, or the format is wrong, it publishes nothing.
   The previous prices stay, with their date.
 - **Key:** stored as a GitHub Secret.
@@ -69,7 +69,7 @@ Each one ends with a demonstration and waits for approval.
 |---|---|---|
 | 0 | Price test | **Done** (`price-test/RESULTS.md`) |
 | 1 | **Engine** (done): import, calculations, sell and rebuy, reconciliation | All tests pass, including the private check on the real export |
-| 2 | **Overview and holding detail**, daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
+| 2 | **Overview and holding detail** (built, waiting for the phone test), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
@@ -87,12 +87,21 @@ Each one ends with a demonstration and waits for approval.
 
 No screens yet. The result is shown as a readable report in the terminal.
 
+### Milestone 2: choices made
+
+- Design A (a sentence, then two sums) with the bars of design B, where each bar starts where the previous one stopped.
+- The second line of the chart is what was paid for the shares still owned, before costs. Not own money invested,
+  because that stays the same after a sale while the value drops.
+- The app downloads prices by itself at most once a day. A typed price is used until a newer published one exists.
+- A new version of the app is used the next time it is opened.
+- Backup and restore comes with the settings of a later milestone. Until then the CSV itself is the backup.
+
 ## Open points
 
 | Point | Needed for |
 |---|---|
 | How Round Up and stock splits look in the CSV | When they first appear in a real export |
-| Percentage for a period (this year, month): divide by what? Not defined yet | Milestone 2 |
+| Percentage for a period (this year, month): divide by what? Until decided, the app shows none for a period | Milestone 2 approval |
 | Which exemption is used first, and whether FIFO is per account (circular 2026/C/74) | Milestone 3 |
 | Trade Republic's opt-out deadline in Belgium | Milestone 3 |
 | Official view on repeated sell and rebuy | Milestone 3 |

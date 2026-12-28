@@ -3,8 +3,15 @@
     "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2024"],
-    "types": ["node"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node",
+      "vite/client"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -15,7 +22,17 @@
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "resolveJsonModule": true
   },
-  "include": ["src", "scripts/*.ts", "tests", "private/*.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts/*.ts",
+    "jobs",
+    "tests",
+    "private/*.ts",
+    "vitest.config.ts",
+    "vite.config.ts"
+  ]
 }

@@ -1,0 +1,55 @@
+import Dexie from 'dexie';
+import type { Table } from 'dexie';
+import type { Answers, Attention, Tx } from '../../engine/types.ts';
+import type { ParsedExport } from '../../import/parse.ts';
+import { dec } from '../../money.ts';
+import type { Closes } from '../../prices/files.ts';
+
+// Everything stays in this browser. Personal fields never get here: the import drops them first.
+
+const AMOUNTS = new Set(['amount', 'fee', 'tax', 'shares', 'price']);
+
+/** Exact numbers are stored as text and turned back into exact numbers. */
+export const toText = (txs: Tx[]): string => JSON.stringify(txs);
+export const fromText = (text: string): Tx[] =>
+  (JSON.parse(text) as Record<string, unknown>[]).map((tx) =>
+    Object.fromEntries(Object.entries(tx).map(([k, v]) => [k, AMOUNTS.has(k) && typeof v === 'string' ? dec(v) : v])) as unknown as Tx);
+
+export interface TypedPrice { isin: string; day: string; price: string }
+export interface StoredPrices { isin: string; closes: Closes; checkedUpTo: string }
+export interface Settings { language?: string; theme?: 'light' | 'dark'; hidden?: boolean }
+
+interface Import { txs: string; attention: Attention[]; importedOn: string }
+interface Values { import: Import; answers: Answers; settings: Settings; pricesCheckedOn: string; pricesUpdated: string }
+
+class Database extends Dexie {
+  values!: Table<{ key: string; value: unknown }, string>;
+  prices!: Table<StoredPrices, string>;
+  typed!: Table<TypedPrice, [string, string]>;
+  constructor() {
+    super('finance-dashboard');
+    this.version(1).stores({ values: 'key', prices: 'isin', typed: '[isin+day]' });
+  }
+}
+const db = new Database();
+
+export async function read<K extends keyof Values>(key: K): Promise<Values[K] | undefined> {
+  return (await db.values.get(key))?.value as Values[K] | undefined;
+}
+export const write = <K extends keyof Values>(key: K, value: Values[K]) => db.values.put({ key, value });
+
+export async function loadImport(): Promise<(ParsedExport & { importedOn: string }) | null> {
+  const saved = await read('import');
+  return saved ? { txs: fromText(saved.txs), attention: saved.attention, importedOn: saved.importedOn } : null;
+}
+export const saveImport = (data: ParsedExport, importedOn: string) =>
+  write('import', { txs: toText(data.txs), attention: data.attention, importedOn });
+
+export const loadPrices = () => db.prices.toArray();
+export const savePrices = (rows: StoredPrices[]) => db.prices.bulkPut(rows);
+export const loadTyped = () => db.typed.toArray();
+export const saveTyped = (price: TypedPrice) => db.typed.put(price);
+export const removeTyped = (isin: string, day: string) => db.typed.delete([isin, day]);
+
+/** Deletes everything this app stored on the device. */
+export const deleteEverything = () => db.delete();

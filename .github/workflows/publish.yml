@@ -1,0 +1,54 @@
+name: Publish app and prices
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Weekdays after Tradegate closes at 22:00 in Germany. Times are in UTC.
+    - cron: '37 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      # Actions are fixed to an exact version, so nobody can change them unnoticed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/check-private.mjs --all
+      - run: npm run typecheck
+      - run: npm test
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # If the prices look wrong this stops here, and the site that is online stays as it is.
+      - run: npm run prices -- --previous "$SITE/prices/latest.json"
+        env:
+          SPARCERO_KEY: ${{ secrets.SPARCERO_KEY }}
+          SITE: ${{ steps.pages.outputs.base_url }}
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

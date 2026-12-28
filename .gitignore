@@ -11,3 +11,6 @@ backups/
 # Tools
 node_modules/
 dist/
+
+# Downloaded by the daily price job
+public/prices/

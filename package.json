@@ -9,23 +9,42 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project public",
     "test:private": "vitest run --project private",
     "report": "node scripts/report.ts",
+    "prices": "node jobs/prices/run.ts",
     "check:private": "node scripts/check-private.mjs --all"
   },
   "dependencies": {
+    "@fontsource-variable/public-sans": "6.0.1",
     "decimal.js": "10.6.0",
+    "dexie": "4.4.7",
+    "i18next": "27.2.17",
     "libtraderepublic": "0.3.0",
     "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.5",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
     "fast-check": "5.0.1",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vite": "8.4.6",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2",
+    "workbox-build": "7.4.1",
+    "workbox-window": "7.4.1"
   }
 }

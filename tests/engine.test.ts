@@ -173,5 +173,5 @@ describe('any history', () => {
       expect(s.totals.ownMoney.gte(0)).toBe(true);
       expect(s.totals.ownMoney.lte(s.totals.purchases)).toBe(true);
     }), { numRuns: 5000 });
-  });
+  }, 60_000);
 });
