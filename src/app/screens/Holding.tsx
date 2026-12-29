@@ -32,6 +32,7 @@ export function HoldingScreen({ isin }: { isin: string }) {
         {sentence && gain.ok && <Trans i18nKey={`holding.${sentence}`} components={[
           <strong key="g" className={mood === 'behind' ? 'loss' : 'gain'}><Money of={gain.value.abs()} /></strong>]} />}
       </p>
+      {!h.closed && <p className="links"><a href={`#/watch/${h.isin}`}>{t('watch.alertsFor')}</a></p>}
       {data.attention.length > 0 && <a className="notice ask" href="#/questions">{t('questions.banner', { count: data.attention.length })}</a>}
 
       <div className="sums">

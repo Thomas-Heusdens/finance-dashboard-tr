@@ -7,6 +7,10 @@ private/
 *.backup.json
 *-backup*.json
 backups/
+# Your own alerts belong in your private alerts repo. Only the empty example is public.
+watchlist*.json
+!alerts/watchlist.json
+state.json
 
 # Tools
 node_modules/

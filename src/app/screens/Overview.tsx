@@ -6,6 +6,7 @@ import { overview } from '../data/overview.ts';
 import type { HoldingRow, Line, Overview, Period } from '../data/overview.ts';
 import { useApp } from '../data/store.tsx';
 import { taxPage } from '../data/tax.ts';
+import { WatchBanner } from './Watch.tsx';
 import { ValueChart } from '../parts/Chart.tsx';
 import { Hidden, Missing, Money, Percent, Result, SumLine, Tags, useAmount, useFormats } from '../parts/shared.tsx';
 
@@ -34,6 +35,7 @@ export function OverviewScreen() {
     <main>
       {lastImport && <p className="notice" role="status">{t('import.added', { count: lastImport.added })} {lastImport.duplicates > 0 && t('import.known', { count: lastImport.duplicates })}</p>}
       {count > 0 && <a className="notice ask" href="#/questions">{t('questions.banner', { count })}</a>}
+      <WatchBanner />
       {advice && <a className="notice ask" href="#/tax">{t('advice.banner')}</a>}
       {!since ? <h1>{t('statement.empty')}</h1> : <>
         <h1>

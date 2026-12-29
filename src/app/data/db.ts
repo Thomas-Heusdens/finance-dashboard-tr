@@ -43,6 +43,25 @@ export interface Choices {
     /** Yearly returns and inflation, in percent. */
     rates?: (string | undefined)[]; inflation?: string | undefined;
   };
+  watch?: Watched[];
+  /** Alerts per ISIN, for what is watched and for what is owned. */
+  rules?: Record<string, WatchRules>;
+  /** What the last downloaded watchlist.json held, to see if it changed. */
+  watchFile?: string;
+}
+
+/** Something to follow, with the price it had when it was added. */
+export interface Watched { isin: string; name: string; added: string; price: string | null }
+/** Percentages, prices and days as text. */
+export interface WatchRules {
+  note?: string;
+  /** Percent below the price when it was added. */
+  drop?: string | undefined;
+  target?: string | undefined; targetUp?: boolean;
+  results?: string | undefined;
+  remind?: string | undefined; remindText?: string;
+  /** Only for something owned: percent below the highest close of 90 days, and below the average price. */
+  high?: string | undefined; highOff?: boolean; below?: string | undefined;
 }
 
 interface Import { txs: string; attention: Attention[]; importedOn: string }

@@ -39,6 +39,7 @@ maintainer, so it stays behind our own import module and can be replaced. That m
 | `scripts/` | Terminal report and privacy check |
 | `src/app/` | Screens, translations, storage |
 | `jobs/prices/` | The daily price job |
+| `alerts/` | The job for the private alerts repo. The app uses its rules too |
 | `price-test/` | Milestone 0, kept as a record |
 | `private/` | Your real data. Never committed |
 
@@ -73,7 +74,7 @@ Each one ends with a demonstration and waits for approval.
 | 2 | **Overview and holding detail** (done), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** (done) | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** (done) | Three scenarios shown as a range |
-| 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
+| 5 | **Watchlist and alerts repo** (built, phone test still to do) | A test alert arrives on the phone |
 | 6 | **Release** | README, licence and security review finished |
 
 ### Milestone 1 in steps
@@ -110,6 +111,23 @@ No screens yet. The result is shown as a readable report in the terminal.
 - The assumptions are on the page and can be changed. They are stored on the device, with the other choices.
 - The tax uses the rules of 2026 until those of a later year are added.
 
+### Milestone 5: choices made
+
+- **ntfy, not Telegram.** ntfy needs no account or phone number, only a secret channel name. Telegram needs an account and a
+  bot. Neither is end-to-end encrypted, so the app says to keep private things out of notes.
+- **Names for the search** come from FIRDS, the public register of ESMA, once a week in the price job. Its legal
+  notice (https://www.esma.europa.eu/legal-notice) allows reuse when ESMA is named. Separate terms for FIRDS were not looked for.
+  About nine in ten securities have a name. The others are found by ISIN. The search runs
+  on the device.
+- **One exchange:** every price is a Tradegate price in euros, so there is no choice of exchange.
+- **Results dates** are typed by hand. The source tested in Milestone 0 is for personal use only.
+- **One code for the rules:** `alerts/src` is used by the app and by the phone job, so they always agree.
+- The job runs every morning, not right after the US market closes: the prices are published late in the evening, and a
+  reminder can fall in a weekend.
+- An alert comes again after the price has recovered by 2% and falls again.
+- `alerts/` is the source of the template repo `finance-dashboard-alerts`. Update it with
+  `git subtree push --prefix alerts <address of that repo> main`.
+
 ## Open points
 
 | Point | Needed for |
@@ -118,9 +136,6 @@ No screens yet. The result is shown as a readable report in the terminal.
 | The indexed exemption for 2027. Until it is published, the 2027 tax page says "not available" | January 2027 |
 | Trade Republic's opt-out deadline in Belgium: no published date found. The app says so | Each November |
 | Official view on buying back right after a sale: none found. The app says so | When one appears |
-| Backup and restore of targets, tax choices, answers and typed prices | Before the release |
-| Free source for company names, for the watchlist search | Milestone 5 |
-| Results dates: optional Eulerpool key or typed by hand | Milestone 5 |
-| ntfy or Telegram for alerts | Milestone 5 |
+| Backup and restore of targets, tax choices, answers, typed prices and the watchlist | Before the release |
 
 **Later, not now:** adding a savings account from another bank.

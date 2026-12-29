@@ -4,5 +4,14 @@
     { "isin": "IE00B5BMR087", "name": "Core S&P 500 USD (Acc)", "amount": "50" },
     { "isin": "IE00B4L5YC18", "name": "MSCI Emerging Markets USD (Acc)", "amount": "25" }
   ],
-  "projection": { "changeAfter": "5", "changeTo": "250" }
+  "projection": { "changeAfter": "5", "changeTo": "250" },
+  "watch": [
+    { "isin": "US5949181045", "name": "Microsoft Corporation", "added": "2026-10-05", "price": "430.5" },
+    { "isin": "US1912161007", "name": "Coca-Cola Co", "added": "2026-10-05", "price": "61.8" }
+  ],
+  "rules": {
+    "US5949181045": { "note": "Invented note: wait for a lower price. Check cloud sales in the next results.", "drop": "15", "results": "2027-01-27" },
+    "US1912161007": { "note": "Invented note: only if the dividend still grows.", "target": "55", "remind": "2027-02-15", "remindText": "Read the yearly report" },
+    "IE00BK5BQT80": { "below": "10" }
+  }
 }

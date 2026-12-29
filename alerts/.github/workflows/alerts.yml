@@ -1,0 +1,55 @@
+name: Alerts
+
+on:
+  schedule:
+    # Every morning, after the prices of the evening before were published. Times are in UTC.
+    # Every day, not only on trading days, because a reminder can fall in a weekend.
+    - cron: '41 5 * * *'
+  push:
+    branches: [main]
+    paths: ['watchlist*.json']
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Only send a test message
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are fixed to an exact version, so nobody can change them unnoticed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # A phone can call a second download "watchlist (1).json".
+      - name: Use the newest watchlist
+        run: bash src/newest.sh
+      - name: Check the rules
+        run: node src/run.ts $OPTIONS
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          OPTIONS: ${{ github.event_name == 'push' && '--confirm' || (github.event_name == 'workflow_dispatch' && inputs.test && '--test') || '' }}
+      # Remembers what was already sent, also when the check failed.
+      - name: Save what was sent
+        if: always()
+        run: |
+          [ ! -f state.json ] || git add state.json
+          git add -u -- 'watchlist*.json'
+          git diff --cached --quiet && exit 0
+          git -c user.name="alerts" -c user.email="alerts@users.noreply.github.com" commit -q -m "Remember what was sent"
+          git pull -q --rebase
+          git push -q

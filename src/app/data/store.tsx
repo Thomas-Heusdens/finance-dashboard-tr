@@ -4,15 +4,20 @@ import sampleCsv from '../../../tests/sample.csv?raw';
 import samplePrices from '../../../tests/sample-prices.json';
 import sampleAnswers from '../../../tests/sample-answers.json';
 import sampleChoices from '../../../tests/sample-choices.json';
+import sampleNames from '../../../tests/sample-names.json';
 import type { Answers, Ledger, PriceLookup } from '../../engine/types.ts';
 import { buildLedger } from '../../import/ledger.ts';
 import { mergeExports, parseExport } from '../../import/parse.ts';
 import type { ParsedExport } from '../../import/parse.ts';
+import { latestSchema } from '../../prices/files.ts';
+import type { Closes } from '../../prices/files.ts';
+import { namesSchema } from '../../prices/names.ts';
 import { priceBook } from '../../prices/book.ts';
 import { belgium } from '../../tax/be/index.ts';
 import i18n from '../i18n.ts';
 import * as db from './db.ts';
 import { fetchFile, lookupOf, updatePrices } from './prices.ts';
+import type { SearchData } from './watch.ts';
 
 type Own = ParsedExport & { importedOn: string };
 type PriceState = 'idle' | 'loading' | 'failed';
@@ -21,6 +26,16 @@ export interface ImportResult { added: number; duplicates: number }
 const SAMPLE_DAY = '2026-12-28';
 /** Today where the user is, as 2026-12-28. The only place where the app reads the clock. */
 const localDay = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
+
+/** Everything that needs a price: what was ever bought, and what is watched. */
+const isinsOf = (data: ParsedExport | null, choices: db.Choices) =>
+  [...new Set([...(data?.txs ?? []).flatMap((t) => (t.kind === 'buy' || t.kind === 'sell' ? [t.isin] : [])), ...(choices.watch ?? []).map((w) => w.isin)])];
+
+/** The sample searches in its own few securities, with their invented prices. */
+const sampleSearch = (): SearchData => ({
+  rows: namesSchema.parse({ version: 1, updated: SAMPLE_DAY, rows: sampleNames }).rows,
+  latest: { version: 1, updated: SAMPLE_DAY, days: ['2026-12-23'], prices: Object.fromEntries(Object.entries(samplePrices).map(([isin, p]) => [isin, [Number(Object.values(p.closes).at(-1)), 0]])) },
+});
 
 function useStore() {
   const [ready, setReady] = useState(false);
@@ -39,8 +54,7 @@ function useStore() {
   const [today, setToday] = useState(localDay);
   const [lastImport, setLastImport] = useState<ImportResult | null>(null);
 
-  const refresh = useCallback(async (data: ParsedExport, have: db.StoredPrices[]) => {
-    const isins = [...new Set(data.txs.flatMap((t) => (t.kind === 'buy' || t.kind === 'sell' ? [t.isin] : [])))];
+  const refresh = useCallback(async (isins: string[], have: db.StoredPrices[], all = true) => {
     if (isins.length === 0) return;
     setPriceState('loading');
     const update = await updatePrices(isins, have, fetchFile).catch(() => null);
@@ -51,7 +65,7 @@ function useStore() {
     setUpdated(latest.updated);
     try {
       await db.savePrices(rows);
-      await db.write('pricesCheckedOn', localDay());
+      if (all) await db.write('pricesCheckedOn', localDay());
       await db.write('pricesUpdated', latest.updated);
     } catch { setStorageFailed(true); }
   }, []);
@@ -66,7 +80,7 @@ function useStore() {
         if (saved?.language) await i18n.changeLanguage(saved.language);
         setReady(true);
         // At most once a day by itself.
-        if (data && checkedOn !== localDay()) await refresh(data, prices);
+        if (checkedOn !== localDay()) await refresh(isinsOf(data, chosen ?? {}), prices);
       } catch { setStorageFailed(true); setReady(true); }
     })();
   }, [refresh]);
@@ -76,16 +90,19 @@ function useStore() {
     const check = () => {
       if (document.visibilityState !== 'visible' || localDay() === today) return;
       setToday(localDay());
-      if (own) void refresh(own, stored);
+      void refresh(isinsOf(own, ownChoices), stored);
     };
     document.addEventListener('visibilitychange', check);
     return () => document.removeEventListener('visibilitychange', check);
-  }, [today, own, stored, refresh]);
+  }, [today, own, ownChoices, stored, refresh]);
 
   const answers = sample ? demoAnswers : ownAnswers;
   const input = useMemo(() => (sample ? parseExport(sampleCsv) : own), [sample, own]);
   const ledger: Ledger | null = useMemo(() => (input ? buildLedger(input, answers) : null), [input, answers]);
   const prices: PriceLookup = useMemo(() => (sample ? priceBook(samplePrices) : lookupOf(stored, typed)), [sample, stored, typed]);
+
+  const closesOf = useCallback((isin: string): Closes | null =>
+    (sample ? (samplePrices as Record<string, { closes: Closes }>)[isin]?.closes : stored.find((s) => s.isin === isin)?.closes) ?? null, [sample, stored]);
 
   const choices = sample ? demoChoices : ownChoices;
   const { taxOff } = choices;
@@ -102,7 +119,7 @@ function useStore() {
   };
 
   return {
-    ready, storageFailed, sample, settings, ledger, prices, tax, answers, choices, priceState, updated, lastImport: sample ? null : lastImport, typed: sample ? [] : typed,
+    ready, storageFailed, sample, settings, ledger, prices, tax, answers, choices, closesOf, priceState, updated, lastImport: sample ? null : lastImport, typed: sample ? [] : typed,
     today: sample ? SAMPLE_DAY : today,
     importedOn: sample ? SAMPLE_DAY : own?.importedOn ?? null,
     showSample: setSample,
@@ -118,7 +135,7 @@ function useStore() {
         // Asks the browser not to clear the data by itself.
         await navigator.storage?.persist?.();
       } catch { setStorageFailed(true); }
-      void refresh(data, stored);
+      void refresh(isinsOf(data, ownChoices), stored);
     },
     answer(change: (old: Answers) => Answers) {
       if (sample) { setDemoAnswers(change); return; }
@@ -140,7 +157,15 @@ function useStore() {
       setTyped((old) => old.filter((t) => t.isin !== isin || t.day !== day));
       void db.removeTyped(isin, day).catch(() => setStorageFailed(true));
     },
-    refreshPrices: () => (own ? refresh(own, stored) : Promise.resolve()),
+    refreshPrices: () => refresh(isinsOf(own, ownChoices), stored),
+    /** For something that was just added. The rest was already checked today. */
+    watchPrices: (isin: string) => (sample ? Promise.resolve() : refresh([isin], stored, false)),
+    /** Names and newest prices of all securities, only when somebody searches. The typed text never leaves the device. */
+    async loadSearch(): Promise<SearchData> {
+      if (sample) return sampleSearch();
+      const [names, latest] = await Promise.all([fetchFile('names.json').then((x) => namesSchema.parse(x).rows).catch(() => []), fetchFile('latest.json').then((x) => latestSchema.parse(x))]);
+      return { rows: names, latest };
+    },
     async deleteEverything() { await db.deleteEverything(); location.hash = ''; location.reload(); },
   };
 }

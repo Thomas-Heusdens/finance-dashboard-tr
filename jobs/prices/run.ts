@@ -9,6 +9,9 @@ import { latestSchema, partSchema } from '../../src/prices/files.ts';
 import type { Latest } from '../../src/prices/files.ts';
 import { buildFiles, isClosed, problems } from './build.ts';
 import type { History } from './build.ts';
+import { namesSchema } from '../../src/prices/names.ts';
+import type { Names } from '../../src/prices/names.ts';
+import { downloadNames } from './names.ts';
 
 const API = 'https://mifid.sparcero.com/api/1.0';
 const VENUE = 'TGAT';
@@ -91,4 +94,18 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/latest.json`, JSON.stringify(latest));
 parts.forEach((p, i) => writeFileSync(`${OUT}/${i}.json`, JSON.stringify(p)));
+
+// Names change rarely, so once a week is enough. A problem with them never stops the prices.
+const oldNames: Names | null = values.previous
+  ? await fetch(new URL('names.json', values.previous), { cache: 'no-store', signal: AbortSignal.timeout(30_000) }).then(async (r) => (r.ok ? namesSchema.parse(await r.json()) : null)).catch(() => null) : null;
+let names = oldNames;
+if (!oldNames || Date.parse(now) - Date.parse(oldNames.updated) > 7 * 86_400_000) {
+  try {
+    const rows = await downloadNames(new Set(Object.keys(latest.prices)), now.slice(0, 10));
+    if (rows.length < 5000) throw new Error(`names: only ${rows.length}`);
+    names = namesSchema.parse({ version: 1, updated: now, rows });
+  } catch (e) { console.log(`The old names stay: ${e instanceof Error ? e.message : 'unknown problem'}`); }
+}
+if (names) writeFileSync(`${OUT}/names.json`, JSON.stringify(names));
+console.log(`${names?.rows.length ?? 0} names`);
 console.log(`${Object.keys(latest.prices).length} securities up to ${latest.days[0]}, history from ${parts[0]?.days[0]}`);

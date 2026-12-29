@@ -11,6 +11,7 @@ import { PlanScreen } from './screens/Plan.tsx';
 import { SettingsScreen } from './screens/Settings.tsx';
 import { SummaryScreen } from './screens/Summary.tsx';
 import { TaxScreen } from './screens/Tax.tsx';
+import { WatchItemScreen, WatchScreen } from './screens/Watch.tsx';
 import { WelcomeScreen } from './screens/Welcome.tsx';
 
 const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l); }, () => location.hash);
@@ -31,11 +32,12 @@ function Frame() {
   if (!app.ready) return <main aria-busy="true"><p className="sr">{t('loading')}</p><div className="skeleton" /><div className="skeleton short" /></main>;
   const home = screen === '';
   /** The pages of the bar at the bottom. Every other page has a way back. */
-  const main = ['', 'plan', 'future', 'tax'].includes(screen);
-  const back = screen === 'summary' ? { to: '#/tax', name: t('nav.tax') } : { to: '#/', name: t('back') };
+  const main = ['', 'watch', 'plan', 'future', 'tax'].includes(screen) && !(screen === 'watch' && id);
+  const back = screen === 'summary' ? { to: '#/tax', name: t('nav.tax') } : screen === 'watch' ? { to: '#/watch', name: t('nav.watch') } : { to: '#/', name: t('back') };
   const content = screen === 'settings' ? <SettingsScreen />
     : !app.ledger ? <WelcomeScreen />
     : screen === 'holding' ? <HoldingScreen key={id} isin={decodeURIComponent(id)} />
+    : screen === 'watch' ? (id ? <WatchItemScreen key={id} isin={decodeURIComponent(id)} /> : <WatchScreen key={String(app.sample)} />)
     : screen === 'plan' ? <PlanScreen key={String(app.sample)} />
     : screen === 'future' ? <FutureScreen key={String(app.sample)} />
     : screen === 'tax' ? <TaxScreen key={String(app.sample)} />
@@ -69,6 +71,7 @@ function Tabs({ screen, tax }: { screen: string; tax: boolean }) {
   return (
     <nav className="tabs" aria-label={t('nav.label')}>
       {tab('', 'back', <path d="M4 19.5h16M4.5 15l4.5-5 4 3 6.5-7.5" />)}
+      {tab('watch', 'nav.watch', <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z" /><path d="M10 20.5h4" /></>)}
       {tab('plan', 'nav.plan', <><path d="M12 4a8 8 0 1 0 8 8h-8Z" /><path d="M15.5 4.3a8 8 0 0 1 4.2 4.2h-4.2Z" /></>)}
       {tab('future', 'nav.future', <><path d="M4 19.5c7 0 12-4 16-14" /><path d="M4 19.5c7 0 12-2 16-6" /></>)}
       {tax && tab('tax', 'nav.tax', <><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z" /><path d="M9 8.5h6M9 12.5h6" /></>)}

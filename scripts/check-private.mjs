@@ -11,6 +11,7 @@ const files = git(...(all ? ['ls-files', '-z'] : ['diff', '--cached', '--name-on
 
 const forbiddenPath = (f) =>
   /(^|\/)private\//i.test(f) || /(^|\/)\.env/i.test(f) || /backup[^/]*\.json$/i.test(f)
+  || (/(^|\/)(watchlist[^/]*|state)\.json$/i.test(f) && f !== 'alerts/watchlist.json')
   || (/\.csv$/i.test(f) && !/(^|\/)sample\.csv$/.test(f));
 
 // A real IBAN passes the mod-97 check. Invented ones with wrong check digits are allowed.
@@ -52,6 +53,7 @@ const problems = [];
 for (const file of files) {
   if (forbiddenPath(file)) { problems.push(`${file}: this kind of file must stay private`); continue; }
   const text = git('show', `:${file}`);
+  if (file === 'alerts/watchlist.json' && JSON.parse(text).items.length > 0) problems.push(`${file}: the public example must stay empty`);
   for (const m of text.matchAll(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b/g)) {
     if (isRealIban(m[0])) problems.push(`${file}: contains an IBAN`);
   }

@@ -30,6 +30,7 @@
     "src",
     "scripts/*.ts",
     "jobs",
+    "alerts/src",
     "tests",
     "private/*.ts",
     "vitest.config.ts",

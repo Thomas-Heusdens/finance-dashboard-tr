@@ -7,6 +7,8 @@ done since your first purchase. In English, French and Dutch, for phone and comp
 
 - It also helps you divide your monthly savings, follows your Saveback, estimates the Belgian capital gains tax,
   and shows a range of what your investments could be worth later.
+- It keeps a watchlist with your notes, and can send a message to your phone after a big drop, at a price you set or
+  before results. See the [setup guide](alerts/README.md).
 - Your file never leaves your device. There is no account, no tracking and no server.
 - Names, IBANs and payment references are dropped before anything is saved.
 - Prices are updated once per trading day. The app downloads them in files that each hold many securities, so nobody
@@ -32,4 +34,4 @@ npm run report -- tests/sample.csv --prices tests/sample-prices.json --answers t
 (`.github/workflows/publish.yml`). Without it the sample still works, and prices can be typed by hand.
 
 Independent project, not affiliated with Trade Republic. Not financial advice.
-Market data by Sparcero.
+Market data by Sparcero. Names of securities from [ESMA's public register](https://registers.esma.europa.eu/).
