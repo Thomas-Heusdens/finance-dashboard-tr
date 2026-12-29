@@ -10,6 +10,8 @@ export function formats(language: Language) {
   const numbers = language === 'en' ? 'nl-BE' : words;
   const euro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR' });
   const signedEuro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR', signDisplay: 'exceptZero' });
+  const wholeEuro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const signedWholeEuro = new Intl.NumberFormat(numbers, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
   const percent = new Intl.NumberFormat(numbers, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
   const share = new Intl.NumberFormat(numbers, { style: 'percent', maximumFractionDigits: 1 });
   const rate = new Intl.NumberFormat(numbers, { style: 'percent', minimumFractionDigits: 2 });
@@ -28,6 +30,8 @@ export function formats(language: Language) {
   return {
     euro: (d: Decimal) => euro.format(text(d, 2)),
     signedEuro: (d: Decimal) => signedEuro.format(text(d, 2)),
+    /** Without cents, for a look far ahead. */
+    wholeEuro: (d: Decimal, sign = false) => (sign ? signedWholeEuro : wholeEuro).format(text(d, 0)),
     percent: (d: Decimal) => percent.format(text(d, 6)),
     /** A part of a whole, without a sign. */
     share: (d: Decimal) => share.format(text(d, 6)),

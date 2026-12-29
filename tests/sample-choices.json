@@ -3,5 +3,6 @@
     { "isin": "IE00BK5BQT80", "name": "FTSE All-World USD (Acc)", "amount": "100" },
     { "isin": "IE00B5BMR087", "name": "Core S&P 500 USD (Acc)", "amount": "50" },
     { "isin": "IE00B4L5YC18", "name": "MSCI Emerging Markets USD (Acc)", "amount": "25" }
-  ]
+  ],
+  "projection": { "changeAfter": "5", "changeTo": "250" }
 }

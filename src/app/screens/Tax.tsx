@@ -153,7 +153,7 @@ function Status({ page }: { page: TaxPage }) {
         <option value="in">{t('tax.status.in')}</option><option value="out">{t('tax.status.out')}</option>
       </select>
     </label>
-    <p className="note">{t(`tax.status.${page.status}Note`)}</p>
+    <p className="note">{t(`tax.status.${page.status}Note`)} {t('tax.status.only')}</p>
     {page.late && <p className="notice">{t('tax.status.deadline', { next })}</p>}
   </>;
 }

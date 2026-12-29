@@ -34,6 +34,15 @@ export interface Choices {
   /** Fee of one order in euros, and the estimated spread in percent. */
   fee?: string | undefined;
   spread?: string | undefined;
+  /** Look ahead. Everything that is not set uses the assumption shown on the page. */
+  projection?: {
+    monthly?: string | undefined;
+    years?: number;
+    /** Another monthly amount after this many years. */
+    changeAfter?: string | undefined; changeTo?: string | undefined;
+    /** Yearly returns and inflation, in percent. */
+    rates?: (string | undefined)[]; inflation?: string | undefined;
+  };
 }
 
 interface Import { txs: string; attention: Attention[]; importedOn: string }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StoreProvider, useApp } from './data/store.tsx';
 import { Hidden, Icon, useFormats } from './parts/shared.tsx';
+import { FutureScreen } from './screens/Future.tsx';
 import { HoldingScreen } from './screens/Holding.tsx';
 import { OverviewScreen } from './screens/Overview.tsx';
 import { QuestionsScreen } from './screens/Questions.tsx';
@@ -30,12 +31,13 @@ function Frame() {
   if (!app.ready) return <main aria-busy="true"><p className="sr">{t('loading')}</p><div className="skeleton" /><div className="skeleton short" /></main>;
   const home = screen === '';
   /** The pages of the bar at the bottom. Every other page has a way back. */
-  const main = ['', 'plan', 'tax'].includes(screen);
+  const main = ['', 'plan', 'future', 'tax'].includes(screen);
   const back = screen === 'summary' ? { to: '#/tax', name: t('nav.tax') } : { to: '#/', name: t('back') };
   const content = screen === 'settings' ? <SettingsScreen />
     : !app.ledger ? <WelcomeScreen />
     : screen === 'holding' ? <HoldingScreen key={id} isin={decodeURIComponent(id)} />
     : screen === 'plan' ? <PlanScreen key={String(app.sample)} />
+    : screen === 'future' ? <FutureScreen key={String(app.sample)} />
     : screen === 'tax' ? <TaxScreen key={String(app.sample)} />
     : screen === 'summary' ? <SummaryScreen year={Number(id)} />
     : screen === 'questions' ? <QuestionsScreen /> : <OverviewScreen />;
@@ -68,6 +70,7 @@ function Tabs({ screen, tax }: { screen: string; tax: boolean }) {
     <nav className="tabs" aria-label={t('nav.label')}>
       {tab('', 'back', <path d="M4 19.5h16M4.5 15l4.5-5 4 3 6.5-7.5" />)}
       {tab('plan', 'nav.plan', <><path d="M12 4a8 8 0 1 0 8 8h-8Z" /><path d="M15.5 4.3a8 8 0 0 1 4.2 4.2h-4.2Z" /></>)}
+      {tab('future', 'nav.future', <><path d="M4 19.5c7 0 12-4 16-14" /><path d="M4 19.5c7 0 12-2 16-6" /></>)}
       {tax && tab('tax', 'nav.tax', <><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z" /><path d="M9 8.5h6M9 12.5h6" /></>)}
     </nav>
   );

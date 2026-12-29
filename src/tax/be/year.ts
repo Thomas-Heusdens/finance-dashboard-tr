@@ -7,7 +7,6 @@ import type { Belgium, TaxedLot } from './index.ts';
 
 const no = (reason: string): Maybe => ({ ok: false, reason });
 const yes = (value: Decimal): Maybe => ({ ok: true, value });
-const map = (m: Maybe, f: (v: Decimal) => Decimal): Maybe => (m.ok ? yes(f(m.value)) : m);
 export const yearOf = (date: string) => Number(date.slice(0, 4));
 
 /** How a net gain uses the exemptions. The carried-over part always goes first (circular 2026/C/74, point 98). */
@@ -107,4 +106,3 @@ export const incomeOf = (rows: (Dividend | Interest)[]) => {
   const tax = sum(rows.map((r) => r.tax.neg()));
   return { gross, tax, net: gross.minus(tax) };
 };
-export const minusMaybe = (m: Maybe, d: Decimal) => map(m, (v) => v.minus(d));

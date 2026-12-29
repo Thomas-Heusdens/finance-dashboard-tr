@@ -41,6 +41,12 @@ export type YearRules = (typeof YEARS)[2026];
 /** Rules of exactly this year, or null when they are not in the file yet. */
 export const rulesFor = (year: number): YearRules | null => (YEARS as Record<number, YearRules>)[year] ?? null;
 
+/** The newest rules up to this year, only for a look far ahead. The page says from which year they are. */
+export function latestRules(year: number): { year: number; rules: YearRules } {
+  const known = Object.keys(YEARS).map(Number).filter((y) => y <= Math.max(year, FIRST_YEAR)).sort((a, b) => b - a)[0] ?? FIRST_YEAR;
+  return { year: known, rules: YEARS[known as 2026] };
+}
+
 /**
  * Order tax rates, only to recognise a tax the broker already charged. The result is checked against the
  * real amount, so using the nearest known year is safe here. Never use this for estimates.

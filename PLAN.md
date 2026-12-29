@@ -72,7 +72,7 @@ Each one ends with a demonstration and waits for approval.
 | 1 | **Engine** (done): import, calculations, sell and rebuy, reconciliation | All tests pass, including the private check on the real export |
 | 2 | **Overview and holding detail** (done), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** (done) | Open tax points confirmed or marked as unconfirmed |
-| 4 | **Projection** | Three scenarios shown as a range |
+| 4 | **Projection** (done) | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** | A test alert arrives on the phone |
 | 6 | **Release** | README, licence and security review finished |
 
@@ -103,6 +103,12 @@ No screens yet. The result is shown as a readable report in the terminal.
 - The tax rules were checked in the two official circulars, and their own examples are used as tests.
 - Targets, tax choices and typed refunds are stored on the device, and are not in the CSV. A backup file does not exist yet.
 - The yearly summary is a CSV with semicolons and decimal commas, and a page to print or save as PDF.
+
+### Milestone 4: choices made
+
+- A fourth page in the bar, "Future". The first sentence gives a range with rounded numbers, never one number.
+- The assumptions are on the page and can be changed. They are stored on the device, with the other choices.
+- The tax uses the rules of 2026 until those of a later year are added.
 
 ## Open points
 

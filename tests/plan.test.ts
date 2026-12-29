@@ -19,7 +19,7 @@ describe('where new money goes', () => {
   it('gives nothing without a target or an amount', () => { expect(split([1], [0], 5)).toEqual(['0.00']); expect(split([1], [5], 0)).toEqual(['0.00']); });
   it('always adds up, never sells, and no other split ends closer to the target', () => {
     const list = fc.array(fc.tuple(fc.integer({ min: 0, max: 100000 }), fc.integer({ min: 0, max: 500 })), { minLength: 1, maxLength: 6 });
-    fc.assert(fc.property(list, fc.integer({ min: 1, max: 1000000 }), (rows, cents) => {
+    return fc.assert(fc.property(list, fc.integer({ min: 1, max: 1000000 }), (rows, cents) => {
       const targets = d(...rows.map((r) => r[1]));
       if (sum(targets).isZero()) return;
       const amount = dec(cents).div(100);

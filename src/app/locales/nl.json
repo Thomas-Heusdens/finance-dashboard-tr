@@ -151,7 +151,8 @@
       "out": "Ik geef het zelf aan (opt-out)",
       "inNote": "Dit is de standaard. De broker houdt 10% van elke winst in, zonder naar je vrijstelling of verliezen te kijken.",
       "outNote": "Er wordt niets ingehouden. Je geeft je winsten zelf aan in je aangifte.",
-      "deadline": "Wil je dit anders in {{next}}? Een wijziging gaat pas in met een nieuw jaar, dus kijk nu de deadline na bij Trade Republic. We vonden geen gepubliceerde datum."
+      "deadline": "Wil je dit anders in {{next}}? Een wijziging gaat pas in met een nieuw jaar, dus kijk nu de deadline na bij Trade Republic. We vonden geen gepubliceerde datum.",
+      "only": "Deze keuze gaat alleen over winst bij verkoop. Voor dividenden en rente verandert er niets."
     },
     "refund": {
       "title": "De fiscus heeft me terugbetaald",
@@ -382,7 +383,8 @@
   "nav": {
     "label": "Pagina’s",
     "plan": "Plan",
-    "tax": "Belasting"
+    "tax": "Belasting",
+    "future": "Toekomst"
   },
   "numberWrong": "Typ een getal zoals 12,50.",
   "taxRefund": "Terugbetaalde belasting",
@@ -509,5 +511,67 @@
       "gross": "Voor belasting",
       "net": "Na belasting"
     }
+  },
+  "numberRange": "Typ een getal van {{from}} tot {{to}}.",
+  "wholeRange": "Typ een geheel getal van {{from}} tot {{to}}.",
+  "future": {
+    "title": "Een blik vooruit",
+    "range": "In {{year}} kunnen je beleggingen ongeveer <0/> tot <1/> waard zijn.",
+    "real": "In geld van vandaag is dat ongeveer <0/> tot <1/>. Een berekening, geen voorspelling.",
+    "noStart": "De berekening begint bij de waarde van je beleggingen vandaag.",
+    "monthly": "Je legt in per maand",
+    "years": "Vooruitkijken",
+    "inYears": "{{years}} jaar",
+    "other": "Een ander aantal",
+    "ownYears": "Aantal jaren",
+    "unit": "jaar",
+    "average_one": "Je gemiddelde is {{amount}} per maand, uit je enige volledige maand tot nu toe. Alleen je eigen geld telt.",
+    "average_other": "Je gemiddelde is {{amount}} per maand, over je laatste {{count}} volledige maanden. Alleen je eigen geld telt.",
+    "averageShort": "Je hebt nog geen volledige maand. Tot nu toe belegde je {{amount}} eigen geld. Typ wat je elke maand wilt inleggen.",
+    "noAverage": "Er staan nog geen aankopen in je bestand. Typ wat je elke maand wilt inleggen.",
+    "changed": "Na {{years}} jaar wordt het {{amount}} per maand.",
+    "usePlan": "Mijn maandplan van {{amount}} gebruiken",
+    "change": "Later meer of minder inleggen",
+    "changeNote": "Bijvoorbeeld als je begint te werken. Vul allebei in, of laat allebei leeg.",
+    "changeAfter": "Na hoeveel jaar",
+    "changeTo": "Dan per maand",
+    "assumptions": "Rendement en inflatie wijzigen",
+    "assumptionsNote": "Niemand kent het rendement van later. Dit zijn drie voorbeelden, na de kosten binnen de fondsen.",
+    "rate": {
+      "0": "Laag rendement per jaar",
+      "1": "Middelste rendement per jaar",
+      "2": "Hoog rendement per jaar"
+    },
+    "inflation": "Inflatie per jaar",
+    "inflationNote": "2% is waar de Europese Centrale Bank (<0>ECB</0>) naar streeft. De echte inflatie kan hoger zijn.",
+    "chart": "Van nu tot {{year}}",
+    "inYear": "In {{year}}",
+    "band": "{{low}} tot {{high}} per jaar",
+    "perYear": "{{rate}} per jaar",
+    "paid": "Waarde nu plus je inleg",
+    "summary": "Grafiek. Mogelijke waarden van {{from}} tot {{to}}, met het geld dat je inlegt. De cijfers staan in de tabel hieronder.",
+    "chartNote": "In het echt gaat het niet zo gelijkmatig. Beleggingen kunnen jarenlang waarde verliezen, en het resultaat kan ook buiten dit bereik vallen.",
+    "outcome": "Wat het oplevert in {{year}}",
+    "start": "Waarde vandaag",
+    "added": "Je legt tot dan in",
+    "growth": "Groei",
+    "value": "Waarde op het einde",
+    "today": "Hetzelfde, in geld van vandaag",
+    "tax": "Geschatte belasting als je dan alles verkoopt",
+    "after": "Over na die belasting",
+    "income": "Als je er liever van leeft",
+    "incomeNote": "Euro per maand, in geld van vandaag en voor belasting, als je er elk jaar een klein deel uit haalt. Hoelang het geld meegaat, is niet zeker.",
+    "withdraw": "Als je {{percent}}% per jaar opneemt",
+    "how": "Hoe is dit berekend?",
+    "howValue": "Waarde vandaag + je inleg + groei = waarde op het einde. Het rendement is elk jaar gelijk, en je geld komt er op het einde van elke maand bij.",
+    "howCosts": "Niet meegeteld: je cash, Saveback, orderkosten, en de TOB op aankopen en op de laatste verkoop.",
+    "howTax": "De belasting",
+    "howTaxNote": "Met de Belgische regels van {{year}}, als je alles in één jaar verkoopt. De wet verhoogt de vrijstelling met de prijzen, dus ze volgt hier jouw inflatie. Regels kunnen veranderen. Overgedragen vrijstelling telt niet mee, en verkopen over meerdere jaren kan de belasting verlagen.",
+    "taxGain": "Winst, met je open winst van vandaag",
+    "taxExemption": "Eén jaarlijkse vrijstelling, verhoogd met inflatie",
+    "taxable": "Winst boven de vrijstelling",
+    "taxTen": "10% daarvan",
+    "monthNote": "De maandbedragen stijgen niet mee met de inflatie.",
+    "warning": "Deze cijfers tonen wat een vast rendement zou doen. Het is geen belofte, en je kunt ook geld verliezen."
   }
 }

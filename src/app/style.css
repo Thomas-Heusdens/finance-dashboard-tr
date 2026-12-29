@@ -105,7 +105,7 @@ button.line { border: 0; border-radius: 0; background: transparent; cursor: poin
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; font-size: 0.875rem; color: var(--soft); }
 .legend div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; } .legend dd { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
 .key { display: inline-block; width: 14px; height: 2px; margin-right: 0.4375rem; vertical-align: middle; background: var(--cost-line); }
-.key.value { background: var(--value-line); } .key.average { height: 0; border-top: 2px dashed var(--soft); background: none; }
+.key.value { background: var(--value-line); } .key.band { height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--value-line) 30%, var(--page)); } .key.average { height: 0; border-top: 2px dashed var(--soft); background: none; }
 .key.buy, .key.sell { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--ink); } .key.sell { background: none; }
 .chart { touch-action: pan-y; }
 
@@ -132,11 +132,18 @@ body:has(.tabs) .foot { padding-bottom: calc(5rem + env(safe-area-inset-bottom))
 .links a { display: inline-block; padding: 0.625rem 0; }
 .check { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; } .check input { width: 1.25rem; height: 1.25rem; min-height: 0 !important; }
 
+.text.start { margin-left: -0.5rem; text-align: left; } .field select { width: auto; } .more .field label { flex: 1 1 8rem; }
+
 /* Yearly summary, on screen and on paper */
 table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 0.5rem 0.875rem 0.5rem 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; } th:last-child, td:last-child { padding-right: 0; }
 thead th { border-top: 0; color: var(--soft); font-size: 0.8125rem; font-weight: 550; vertical-align: bottom; } tfoot > tr > * { border-top: 1px solid var(--ink); font-weight: 650; }
 td:first-child { white-space: nowrap; } td small { display: block; color: var(--soft); } .number { text-align: right; }
+
+/* Scenarios next to each other */
+.cases { table-layout: fixed; margin-top: 1.25rem; } .cases th, .cases td { padding: 0 0.5rem 0 0; border: 0; text-align: right; } .cases :is(th, td):last-child { padding-right: 0; }
+.cases thead th { padding-bottom: 0.375rem; } .cases tbody th { padding-top: 0.5rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: 0.875rem; font-weight: 400; text-align: left; } .cases td { padding-bottom: 0.5rem; white-space: normal; }
+.cases .strong td { font-weight: 650; } .cases .strong th { color: var(--ink); }
 
 .foot { margin-top: 2.5rem; padding: 1rem 0 max(2.5rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); color: var(--soft); font-size: 0.875rem; }
 .foot p + p { margin-top: 0.625rem; }
@@ -150,16 +157,18 @@ td:first-child { white-space: nowrap; } td small { display: block; color: var(--
   main { padding-top: 2.5rem; } h1:not(.title) { font-size: 2.25rem; }
   .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; }
   .notice.wide { margin-inline: auto; }
-  body:has(.tabs) .topbar { padding-left: 22rem; } body:has(.tabs) .foot { padding-bottom: 2.5rem; }
+  body:has(.tabs) .topbar { padding-left: 29rem; } body:has(.tabs) .foot { padding-bottom: 2.5rem; }
   .tabs { inset: 0 auto auto max(0.625rem, calc(50% - 30rem + 0.625rem)); padding: 0.375rem 0 0; border: 0; background: none; }
   .tabs a { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.625rem; font-size: 0.9375rem; } .tabs { position: absolute; }
 }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 @media screen and (max-width: 44rem) {
+  .list {
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  table, tbody, tfoot, tr, tfoot th { display: block; } tr { padding: 0.75rem 0; border-top: 1px solid var(--rule); } tfoot tr { border-top-color: var(--ink); }
+  &, tbody, tfoot, tr, tfoot th { display: block; } tr { padding: 0.75rem 0; border-top: 1px solid var(--rule); } tfoot tr { border-top-color: var(--ink); }
   tr > * { padding: 0.125rem 0 !important; border: 0 !important; } td { display: flex; justify-content: space-between; gap: 1rem; text-align: right; } td:empty { display: none; }
   td::before { content: attr(data-label); flex: none; color: var(--soft); font-weight: 400; }
+  }
 }
 @media print {
   :root { color-scheme: light; } html, body { background: none; font-size: 10pt; }

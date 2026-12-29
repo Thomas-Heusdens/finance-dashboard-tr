@@ -151,7 +151,8 @@
       "out": "Je le déclare moi-même (opt-out)",
       "inNote": "C’est la règle standard. Le courtier retient 10 % de chaque gain, sans tenir compte de votre exonération ni de vos pertes.",
       "outNote": "Rien n’est retenu. Vous déclarez vous-même vos gains dans votre déclaration.",
-      "deadline": "Vous voulez changer pour {{next}} ? Un changement ne prend effet qu’avec une nouvelle année : vérifiez maintenant le délai chez Trade Republic. Nous n’avons trouvé aucune date publiée."
+      "deadline": "Vous voulez changer pour {{next}} ? Un changement ne prend effet qu’avec une nouvelle année : vérifiez maintenant le délai chez Trade Republic. Nous n’avons trouvé aucune date publiée.",
+      "only": "Ce choix concerne uniquement les gains à la vente. Il ne change rien pour les dividendes et les intérêts."
     },
     "refund": {
       "title": "Le fisc m’a remboursé",
@@ -382,7 +383,8 @@
   "nav": {
     "label": "Pages",
     "plan": "Plan",
-    "tax": "Impôt"
+    "tax": "Impôt",
+    "future": "Avenir"
   },
   "numberWrong": "Tapez un nombre comme 12,50.",
   "taxRefund": "Impôt remboursé",
@@ -509,5 +511,67 @@
       "gross": "Avant impôt",
       "net": "Après impôt"
     }
+  },
+  "numberRange": "Indiquez un nombre de {{from}} à {{to}}.",
+  "wholeRange": "Indiquez un nombre entier de {{from}} à {{to}}.",
+  "future": {
+    "title": "Un regard vers l’avenir",
+    "range": "En {{year}}, vos investissements pourraient valoir environ <0/> à <1/>.",
+    "real": "En argent d’aujourd’hui, c’est environ <0/> à <1/>. Un calcul, pas une prévision.",
+    "noStart": "Le calcul part de la valeur actuelle de vos investissements.",
+    "monthly": "Vous ajoutez par mois",
+    "years": "Durée",
+    "inYears": "{{years}} ans",
+    "other": "Autre durée",
+    "ownYears": "Nombre d’années",
+    "unit": "ans",
+    "average_one": "Votre moyenne est de {{amount}} par mois, sur votre seul mois complet jusqu’ici. Seul votre propre argent compte.",
+    "average_other": "Votre moyenne est de {{amount}} par mois, sur vos {{count}} derniers mois complets. Seul votre propre argent compte.",
+    "averageShort": "Vous n’avez pas encore de mois complet. Jusqu’ici, vous avez investi {{amount}} de votre propre argent. Indiquez ce que vous comptez ajouter chaque mois.",
+    "noAverage": "Votre fichier ne contient pas encore d’achats. Indiquez ce que vous comptez ajouter chaque mois.",
+    "changed": "Après {{years}} ans, cela devient {{amount}} par mois.",
+    "usePlan": "Utiliser mon plan mensuel de {{amount}}",
+    "change": "Ajouter plus ou moins par la suite",
+    "changeNote": "Par exemple quand vous commencerez à travailler. Remplissez les deux champs, ou aucun.",
+    "changeAfter": "Après combien d’années",
+    "changeTo": "Ensuite, par mois",
+    "assumptions": "Modifier les rendements et l’inflation",
+    "assumptionsNote": "Personne ne connaît les rendements futurs. Voici trois exemples, après les frais internes des fonds.",
+    "rate": {
+      "0": "Rendement faible par an",
+      "1": "Rendement moyen par an",
+      "2": "Rendement élevé par an"
+    },
+    "inflation": "Inflation par an",
+    "inflationNote": "2 % est l’objectif de la Banque centrale européenne (<0>BCE</0>). L’inflation réelle peut être plus élevée.",
+    "chart": "D’aujourd’hui à {{year}}",
+    "inYear": "En {{year}}",
+    "band": "{{low}} à {{high}} par an",
+    "perYear": "{{rate}} par an",
+    "paid": "Valeur actuelle plus vos ajouts",
+    "summary": "Graphique. Fourchette de valeurs possibles de {{from}} à {{to}}, avec l’argent ajouté. Les chiffres figurent dans le tableau ci-dessous.",
+    "chartNote": "La réalité n’est pas aussi régulière. Des investissements peuvent perdre de la valeur pendant des années, et le résultat peut aussi sortir de cette fourchette.",
+    "outcome": "Le résultat en {{year}}",
+    "start": "Valeur actuelle",
+    "added": "Vous ajoutez d’ici là",
+    "growth": "Croissance",
+    "value": "Valeur à la fin",
+    "today": "La même, en argent d’aujourd’hui",
+    "tax": "Impôt estimé si vous vendez tout à ce moment-là",
+    "after": "Reste après cet impôt",
+    "income": "Si vous en vivez plutôt",
+    "incomeNote": "Euros par mois, en argent d’aujourd’hui et avant impôt, si vous retirez chaque année une petite partie. La durée de cet argent n’est pas certaine.",
+    "withdraw": "En retirant {{percent}} % par an",
+    "how": "Comment est-ce calculé ?",
+    "howValue": "Valeur actuelle + vos ajouts + croissance = valeur à la fin. Le rendement est identique chaque année, et votre argent est ajouté à la fin de chaque mois.",
+    "howCosts": "Non compris : vos liquidités, le Saveback, les frais d’ordre et la TOB sur les achats et sur la vente finale.",
+    "howTax": "L’impôt",
+    "howTaxNote": "Selon les règles belges de {{year}}, si vous vendez tout en une seule année. La loi indexe l’exonération : ici, elle suit donc votre inflation. Les règles peuvent changer. L’exonération reportée n’est pas comptée, et vendre sur plusieurs années peut réduire l’impôt.",
+    "taxGain": "Gain, y compris votre gain latent actuel",
+    "taxExemption": "Une exonération annuelle, indexée sur l’inflation",
+    "taxable": "Gain au-delà de l’exonération",
+    "taxTen": "10 % de ce montant",
+    "monthNote": "Les montants mensuels n’augmentent pas avec l’inflation.",
+    "warning": "Ces chiffres montrent l’effet d’un rendement fixe. Ce n’est pas une promesse, et vous pouvez aussi perdre de l’argent."
   }
 }

@@ -151,7 +151,8 @@
       "out": "I declare it myself (opt-out)",
       "inNote": "This is the standard. The broker holds back 10% of each gain, without looking at your exemption or losses.",
       "outNote": "Nothing is held back. You declare your gains yourself in your tax return.",
-      "deadline": "Do you want this to be different in {{next}}? A change only starts with a new year, so check the deadline at Trade Republic now. We found no published date."
+      "deadline": "Do you want this to be different in {{next}}? A change only starts with a new year, so check the deadline at Trade Republic now. We found no published date.",
+      "only": "This choice is only about gains when you sell. It changes nothing for dividends and interest."
     },
     "refund": {
       "title": "The tax office paid me back",
@@ -382,7 +383,8 @@
   "nav": {
     "label": "Pages",
     "plan": "Plan",
-    "tax": "Tax"
+    "tax": "Tax",
+    "future": "Future"
   },
   "numberWrong": "Type a number such as 12,50.",
   "taxRefund": "Tax paid back to you",
@@ -509,5 +511,67 @@
       "gross": "Before tax",
       "net": "After tax"
     }
+  },
+  "numberRange": "Type a number from {{from}} to {{to}}.",
+  "wholeRange": "Type a whole number from {{from}} to {{to}}.",
+  "future": {
+    "title": "A look ahead",
+    "range": "In {{year}}, your investments could be worth about <0/> to <1/>.",
+    "real": "In today’s money, that is about <0/> to <1/>. A calculation, not a prediction.",
+    "noStart": "The calculation starts from the value of your investments today.",
+    "monthly": "You add per month",
+    "years": "Look ahead",
+    "inYears": "{{years}} years",
+    "other": "Another number",
+    "ownYears": "Number of years",
+    "unit": "years",
+    "average_one": "Your average is {{amount}} per month, from your only full month so far. Only your own money counts.",
+    "average_other": "Your average is {{amount}} per month, over your last {{count}} full months. Only your own money counts.",
+    "averageShort": "You have no full month yet. So far, you invested {{amount}} of your own money. Type what you plan to add each month.",
+    "noAverage": "There are no purchases in your file yet. Type what you plan to add each month.",
+    "changed": "After {{years}} years, it becomes {{amount}} per month.",
+    "usePlan": "Use my monthly plan of {{amount}}",
+    "change": "Add more or less later",
+    "changeNote": "For example when you start working. Fill in both, or leave both empty.",
+    "changeAfter": "After how many years",
+    "changeTo": "Then per month",
+    "assumptions": "Change the returns and inflation",
+    "assumptionsNote": "Nobody knows future returns. These are three examples, after the costs inside the funds.",
+    "rate": {
+      "0": "Low return per year",
+      "1": "Middle return per year",
+      "2": "High return per year"
+    },
+    "inflation": "Inflation per year",
+    "inflationNote": "2% is what the European Central Bank (<0>ECB</0>) aims for. Real inflation can be higher.",
+    "chart": "From now until {{year}}",
+    "inYear": "In {{year}}",
+    "band": "{{low}} to {{high}} a year",
+    "perYear": "{{rate}} a year",
+    "paid": "Worth today plus what you add",
+    "summary": "Chart. Range of possible values from {{from}} to {{to}}, with the money you add. The numbers are in the table below.",
+    "chartNote": "Real life is not this smooth. Investments can lose value for years, and the result can also fall outside this range.",
+    "outcome": "What it adds up to in {{year}}",
+    "start": "Worth today",
+    "added": "You add until then",
+    "growth": "Growth",
+    "value": "Worth at the end",
+    "today": "The same, in today’s money",
+    "tax": "Estimated tax if you sell everything then",
+    "after": "Left after that tax",
+    "income": "If you live from it instead",
+    "incomeNote": "Euros per month, in today’s money and before tax, if you take out a small part every year. How long the money lasts is not certain.",
+    "withdraw": "Taking out {{percent}}% a year",
+    "how": "How is this calculated?",
+    "howValue": "Worth today + what you add + growth = worth at the end. The return is the same every year, and your money is added at the end of each month.",
+    "howCosts": "Not included: your cash, Saveback, order fees, and the TOB on purchases and on the final sale.",
+    "howTax": "The tax",
+    "howTaxNote": "With the Belgian rules of {{year}}, if you sell everything in one year. The law raises the exemption with prices, so it follows your inflation here. Rules can change. Carried-over exemption is not counted, and selling over several years can lower the tax.",
+    "taxGain": "Gain, with your open gain of today",
+    "taxExemption": "One yearly exemption, raised with inflation",
+    "taxable": "Gain above the exemption",
+    "taxTen": "10% of that",
+    "monthNote": "The monthly amounts do not rise with inflation.",
+    "warning": "These numbers show what a fixed return would do. They are not a promise, and you can also lose money."
   }
 }

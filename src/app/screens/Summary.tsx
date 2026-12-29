@@ -80,7 +80,7 @@ function Table({ heads, rows, total }: { heads: string[]; rows: { key: string; c
   const label = (i: number) => t(`summary.csv.${heads[i]}`);
   const kind = (i: number) => (WORDS.includes(heads[i] ?? '') ? undefined : 'number');
   return (
-    <table>
+    <table className="list">
       <thead><tr>{heads.map((h, i) => <th key={h} scope="col" className={kind(i)}>{label(i)}</th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr key={r.key}>{r.cells.map((c, i) => <td key={heads[i]} data-label={label(i)} className={kind(i)}><div>{c}</div></td>)}</tr>)}</tbody>
       {total && <tfoot><tr>{total.map((c, i) => (i === 0 ? <th key={heads[i]} scope="row">{t('summary.total')}</th>

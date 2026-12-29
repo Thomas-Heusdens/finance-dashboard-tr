@@ -32,13 +32,13 @@ function Dots({ text }: { text: string }) {
 }
 
 /** An amount in euros. Hidden amounts are never in the page, only dots. */
-export function Money({ of, sign = false, tone = false }: { of: Maybe | Decimal; sign?: boolean; tone?: boolean }) {
+export function Money({ of, sign = false, tone = false, whole = false }: { of: Maybe | Decimal; sign?: boolean; tone?: boolean; whole?: boolean }) {
   const f = useFormats();
   const hidden = useContext(Hidden);
   const m = 'ok' in of ? of : yes(of);
   if (!m.ok) return <Missing reason={m.reason} />;
   if (hidden) return <Dots text={DOTS} />;
-  return <span className={`money ${tone ? toneOf(m) : ''}`}>{sign ? f.signedEuro(m.value) : f.euro(m.value)}</span>;
+  return <span className={`money ${tone ? toneOf(m) : ''}`}>{whole ? f.wholeEuro(m.value, sign) : sign ? f.signedEuro(m.value) : f.euro(m.value)}</span>;
 }
 export function Percent({ of, tone = false }: { of: Maybe; tone?: boolean }) {
   const f = useFormats();
