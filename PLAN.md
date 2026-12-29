@@ -74,8 +74,8 @@ Each one ends with a demonstration and waits for approval.
 | 2 | **Overview and holding detail** (done), daily price job, three languages, installable app | Two Overview designs shown and one chosen; the app works on an Android phone |
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** (done) | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** (done) | Three scenarios shown as a range |
-| 5 | **Watchlist and alerts repo** (built, phone test still to do) | A test alert arrives on the phone |
-| 6 | **Release** | README, licence and security review finished |
+| 5 | **Watchlist and alerts repo** (done) | A test alert arrives on the phone |
+| 6 | **Release**: send the watchlist with one tap (built), backup and restore, README, licence, security review | README, licence and security review finished |
 
 ### Milestone 1 in steps
 
@@ -127,6 +127,14 @@ No screens yet. The result is shown as a readable report in the terminal.
 - An alert comes again after the price has recovered by 2% and falls again.
 - `alerts/` is the source of the template repo `finance-dashboard-alerts`. Update it with
   `git subtree push --prefix alerts <address of that repo> main`.
+
+### Milestone 6: choices made
+
+- **Sending the watchlist with one tap** is optional. It uses a GitHub key of the user, limited to one repo and one right
+  ("Contents"), for at most 366 days. The app then contacts `api.github.com`, only after a tap. Doing it by hand still works.
+- The key is not encrypted on the device: the app would have to keep the password next to it. The limits of the key are the
+  protection, and it can be deleted on GitHub at any time.
+- A backup must never contain the key.
 
 ## Open points
 

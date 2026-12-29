@@ -10,6 +10,7 @@ done since your first purchase. In English, French and Dutch, for phone and comp
 - It keeps a watchlist with your notes, and can send a message to your phone after a big drop, at a price you set or
   before results. See the [setup guide](alerts/README.md).
 - Your file never leaves your device. There is no account, no tracking and no server.
+- If you want, the app can put your watchlist in your own private GitHub repo when you tap a button. Nothing else is sent.
 - Names, IBANs and payment references are dropped before anything is saved.
 - Prices are updated once per trading day. The app downloads them in files that each hold many securities, so nobody
   can see from the download which ones you own.

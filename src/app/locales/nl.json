@@ -600,9 +600,9 @@
     "phone": "Berichten op je telefoon",
     "phoneText": "Deze app kan geen koersen controleren als ze gesloten is. Een kleine taak in je eigen private GitHub-repo kan dat wel: ze loopt elke ochtend en stuurt een bericht als aan een regel is voldaan.",
     "file": {
-      "never": "Je hebt je regels nog niet gedownload.",
-      "same": "Je regels zijn niet veranderd sinds je laatste download.",
-      "changed": "Je regels zijn veranderd sinds je laatste download. Zet het nieuwe bestand in je meldingenrepo, anders blijft je telefoon de oude gebruiken."
+      "never": "Je hebt je regels nog niet verstuurd of gedownload.",
+      "same": "Je regels zijn niet veranderd sinds je ze laatst verstuurde of downloadde.",
+      "changed": "Je regels zijn veranderd. Zet ze opnieuw in je meldingenrepo, anders blijft je telefoon de oude gebruiken."
     },
     "download": "watchlist.json downloaden",
     "copy": "Liever kopiëren",
@@ -613,7 +613,7 @@
       "app": "Installeer de gratis app “ntfy” op je telefoon. Je hebt geen account nodig.",
       "topic": "Maak een geheime kanaalnaam en volg die in ntfy.",
       "repo": "Maak je private meldingenrepo op GitHub en bewaar de kanaalnaam daar als geheim.",
-      "file": "Zet watchlist.json in die repo. Je krijgt een bericht als het aankomt."
+      "file": "Zet watchlist.json zelf in die repo, of verstuur het met één tik. Je krijgt een bericht als het aankomt."
     },
     "guide": "Open de handleiding",
     "makeTopic": "Maak een kanaalnaam",
@@ -663,6 +663,41 @@
     "split": "Een aandelensplitsing lijkt ook op een grote daling.",
     "name": "Naam",
     "remove": "Niet meer volgen",
-    "alertsFor": "Meldingen en notitie"
+    "alertsFor": "Meldingen en notitie",
+    "send": {
+      "button": "Naar mijn meldingenrepo sturen",
+      "busy": "Bezig met versturen…",
+      "sent": "Verstuurd. Een bericht op je telefoon bevestigt dit binnen enkele minuten.",
+      "to": "Gaat naar {{repo}} op GitHub, alleen als je tikt.",
+      "forget": "Sleutel vergeten",
+      "byHand": "Zelf doen",
+      "setup": "Met één tik versturen",
+      "what": "Met een sleutel van GitHub kan de app het bestand in je private repo voor je vervangen. Je stelt dit één keer in.",
+      "step": {
+        "open": "Open de GitHub-pagina voor een nieuwe sleutel.",
+        "filled": "De naam, de einddatum en het enige recht dat nodig is, zijn al ingevuld.",
+        "repo": "Kies onder “Repository access” voor “Only select repositories”, en alleen je private meldingenrepo.",
+        "make": "Tik op “Generate token” en kopieer de sleutel. GitHub toont hem maar één keer.",
+        "paste": "Vul je repo in en plak de sleutel hier."
+      },
+      "repo": "Je repo",
+      "key": "Sleutel",
+      "connect": "Bewaren en versturen",
+      "safety": "De sleutel blijft op dit toestel en gaat alleen naar GitHub. Wie hem krijgt, kan die ene repo lezen en wijzigen. Deel hem dus nooit. Je kan hem op GitHub altijd verwijderen.",
+      "wrong": {
+        "repo": "Vul je GitHub-naam en de repo in, zoals name/my-alerts, of plak het adres.",
+        "key": "Gebruik een sleutel die met github_pat_ begint. Andere sleutels openen je hele account, dus de app weigert ze."
+      },
+      "problem": {
+        "offline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer opnieuw.",
+        "key": "GitHub aanvaardt deze sleutel niet. Misschien is hij verlopen of verwijderd. Vergeet hem hier en maak een nieuwe.",
+        "repo": "Deze repo is niet gevonden. Controleer de naam, en of je deze repo koos toen je de sleutel maakte.",
+        "public": "Deze repo is openbaar, dus iedereen zou je notities kunnen lezen. Er is niets verstuurd. Maak hem eerst privé.",
+        "not-alerts": "Er staat geen watchlist.json in deze repo, dus het is waarschijnlijk niet je meldingenrepo. Er is niets verstuurd.",
+        "rights": "Deze sleutel mag geen bestanden wijzigen. Maak een nieuwe: “Contents” moet op “Read and write” staan.",
+        "busy": "De repo was bezig. Probeer het over een minuut opnieuw.",
+        "other": "GitHub gaf een fout. Er is niets verloren: probeer het later opnieuw of doe het zelf."
+      }
+    }
   }
 }

@@ -600,9 +600,9 @@
     "phone": "Messages sur votre téléphone",
     "phoneText": "Cette application ne peut pas vérifier les cours quand elle est fermée. Une petite tâche dans votre propre dépôt GitHub privé le peut : elle tourne chaque matin et envoie un message quand une règle est remplie.",
     "file": {
-      "never": "Vous n’avez pas encore téléchargé vos règles.",
-      "same": "Vos règles n’ont pas changé depuis votre dernier téléchargement.",
-      "changed": "Vos règles ont changé depuis votre dernier téléchargement. Placez le nouveau fichier dans votre dépôt d’alertes, sinon votre téléphone garde les anciennes."
+      "never": "Vous n’avez pas encore envoyé ou téléchargé vos règles.",
+      "same": "Vos règles n’ont pas changé depuis le dernier envoi ou téléchargement.",
+      "changed": "Vos règles ont changé. Placez-les à nouveau dans votre dépôt d’alertes, sinon votre téléphone garde les anciennes."
     },
     "download": "Télécharger watchlist.json",
     "copy": "Copier plutôt",
@@ -613,7 +613,7 @@
       "app": "Installez l’application gratuite « ntfy » sur votre téléphone. Aucun compte n’est nécessaire.",
       "topic": "Créez un nom de canal secret et suivez-le dans ntfy.",
       "repo": "Créez votre dépôt d’alertes privé sur GitHub et enregistrez-y le nom du canal comme secret.",
-      "file": "Placez watchlist.json dans ce dépôt. Vous recevez un message à son arrivée."
+      "file": "Placez watchlist.json dans ce dépôt à la main, ou envoyez-le d’une simple touche. Vous recevez un message à son arrivée."
     },
     "guide": "Ouvrir le guide",
     "makeTopic": "Créer un nom de canal",
@@ -663,6 +663,41 @@
     "split": "Une division d’actions ressemble aussi à une forte baisse.",
     "name": "Nom",
     "remove": "Ne plus suivre",
-    "alertsFor": "Alertes et note"
+    "alertsFor": "Alertes et note",
+    "send": {
+      "button": "Envoyer à mon dépôt d’alertes",
+      "busy": "Envoi en cours…",
+      "sent": "Envoyé. Un message sur votre téléphone le confirme dans quelques minutes.",
+      "to": "Envoyé à {{repo}} sur GitHub, seulement quand vous touchez le bouton.",
+      "forget": "Oublier la clé",
+      "byHand": "Le faire à la main",
+      "setup": "L’envoyer d’une simple touche",
+      "what": "Avec une clé GitHub, l’application peut remplacer le fichier dans votre dépôt privé à votre place. À configurer une seule fois.",
+      "step": {
+        "open": "Ouvrez la page GitHub pour une nouvelle clé.",
+        "filled": "Le nom, la date de fin et le seul droit nécessaire sont déjà remplis.",
+        "repo": "Sous « Repository access », choisissez « Only select repositories » et uniquement votre dépôt d’alertes privé.",
+        "make": "Touchez « Generate token » et copiez la clé. GitHub ne la montre qu’une fois.",
+        "paste": "Indiquez votre dépôt et collez la clé ici."
+      },
+      "repo": "Votre dépôt",
+      "key": "Clé",
+      "connect": "Enregistrer et envoyer",
+      "safety": "La clé reste sur cet appareil et n’est envoyée qu’à GitHub. Qui l’obtient peut lire et modifier ce seul dépôt : ne la partagez jamais. Vous pouvez la supprimer sur GitHub à tout moment.",
+      "wrong": {
+        "repo": "Indiquez votre nom GitHub et le dépôt, par exemple name/my-alerts, ou collez son adresse.",
+        "key": "Utilisez une clé qui commence par github_pat_. Les autres ouvrent tout votre compte : l’application les refuse."
+      },
+      "problem": {
+        "offline": "GitHub est injoignable. Vérifiez votre connexion et réessayez.",
+        "key": "GitHub n’accepte pas cette clé. Elle a peut-être expiré ou été supprimée. Oubliez-la ici et créez-en une nouvelle.",
+        "repo": "Ce dépôt est introuvable. Vérifiez le nom, et que vous avez choisi ce dépôt en créant la clé.",
+        "public": "Ce dépôt est public : tout le monde pourrait lire vos notes. Rien n’a été envoyé. Rendez-le d’abord privé.",
+        "not-alerts": "Il n’y a pas de watchlist.json dans ce dépôt : ce n’est sans doute pas votre dépôt d’alertes. Rien n’a été envoyé.",
+        "rights": "Cette clé ne peut pas modifier de fichiers. Créez-en une nouvelle : « Contents » doit être sur « Read and write ».",
+        "busy": "Le dépôt était occupé. Réessayez dans une minute.",
+        "other": "GitHub a répondu par une erreur. Rien n’est perdu : réessayez plus tard ou faites-le à la main."
+      }
+    }
   }
 }

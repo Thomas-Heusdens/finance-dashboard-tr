@@ -2,10 +2,10 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Only files from the app's own site may load. Added to the built app, because Vite's dev server needs more.
+// Only files from the app's own site may load. The one other address is GitHub's, to send the watchlist after a tap. Added to the built app, because Vite's dev server needs more.
 const CSP = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data:",
-  "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "connect-src 'self' https://api.github.com", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
 ].join('; ');
 
 export default defineConfig({

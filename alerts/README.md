@@ -37,6 +37,8 @@ Within about a minute, your phone shows "The alerts work".
 1. In the dashboard, open **Watchlist** and tap **Download watchlist.json**.
 2. In your repo, click **Add file**, then **Upload files**, choose the file and click **Commit changes**.
 
+Or let the app do this: open **Send it with one tap instead** on the same page and follow the steps there, once.
+
 You get a message that the new list arrived. Repeat step 4 each time the dashboard says that your rules changed.
 If your phone names the second download `watchlist (1).json`, that is fine: the job uses the newest one.
 

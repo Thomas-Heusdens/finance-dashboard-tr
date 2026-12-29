@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import sampleCsv from '../../../tests/sample.csv?raw';
 import samplePrices from '../../../tests/sample-prices.json';
@@ -16,6 +16,7 @@ import { priceBook } from '../../prices/book.ts';
 import { belgium } from '../../tax/be/index.ts';
 import i18n from '../i18n.ts';
 import * as db from './db.ts';
+import type { Connection } from './github.ts';
 import { fetchFile, lookupOf, updatePrices } from './prices.ts';
 import type { SearchData } from './watch.ts';
 
@@ -44,7 +45,11 @@ function useStore() {
   const [own, setOwn] = useState<Own | null>(null);
   const [ownAnswers, setOwnAnswers] = useState<Answers>({});
   const [demoAnswers, setDemoAnswers] = useState<Answers>(sampleAnswers);
-  const [ownChoices, setOwnChoices] = useState<db.Choices>({});
+  const [ownChoices, showChoices] = useState<db.Choices>({});
+  // Always the newest choices, also for something that finishes later, such as sending the watchlist.
+  const newest = useRef<db.Choices>({});
+  const setOwnChoices = useCallback((next: db.Choices) => { newest.current = next; showChoices(next); }, []);
+  const [github, setGithub] = useState<Connection | null>(null);
   const [demoChoices, setDemoChoices] = useState<db.Choices>(sampleChoices);
   const [stored, setStored] = useState<db.StoredPrices[]>([]);
   const [typed, setTyped] = useState<db.TypedPrice[]>([]);
@@ -73,17 +78,17 @@ function useStore() {
   useEffect(() => {
     void (async () => {
       try {
-        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen] = await Promise.all([
-          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'),
+        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen, connection] = await Promise.all([
+          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'), db.read('github'),
         ]);
-        setOwn(data); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
+        setOwn(data); setGithub(connection ?? null); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
         if (saved?.language) await i18n.changeLanguage(saved.language);
         setReady(true);
         // At most once a day by itself.
         if (checkedOn !== localDay()) await refresh(isinsOf(data, chosen ?? {}), prices);
       } catch { setStorageFailed(true); setReady(true); }
     })();
-  }, [refresh]);
+  }, [refresh, setOwnChoices]);
 
   // An installed app can stay open for days: check the date again when it comes back on screen.
   useEffect(() => {
@@ -145,9 +150,16 @@ function useStore() {
     },
     choose(change: Partial<db.Choices>) {
       if (sample) { setDemoChoices((old) => ({ ...old, ...change })); return; }
-      const next = { ...ownChoices, ...change };
+      const next = { ...newest.current, ...change };
       setOwnChoices(next);
       void db.write('choices', next).catch(() => setStorageFailed(true));
+    },
+    github,
+    /** Null forgets the key. */
+    connect(connection: Connection | null) {
+      setGithub(connection);
+      const saved: PromiseLike<unknown> = connection ? db.write('github', connection) : db.remove('github');
+      void Promise.resolve(saved).catch(() => setStorageFailed(true));
     },
     typePrice(price: db.TypedPrice) {
       setTyped((old) => [...old.filter((t) => t.isin !== price.isin || t.day !== price.day), price]);

@@ -600,9 +600,9 @@
     "phone": "Messages on your phone",
     "phoneText": "This app can’t check prices while it is closed. A small job in your own private GitHub repo can: it runs every morning and sends a message when a rule is met.",
     "file": {
-      "never": "You have not downloaded your rules yet.",
-      "same": "Your rules have not changed since your last download.",
-      "changed": "Your rules changed since your last download. Put the new file in your alerts repo, or your phone keeps using the old ones."
+      "never": "You have not sent or downloaded your rules yet.",
+      "same": "Your rules have not changed since you last sent or downloaded them.",
+      "changed": "Your rules changed. Put them in your alerts repo again, or your phone keeps using the old ones."
     },
     "download": "Download watchlist.json",
     "copy": "Copy instead",
@@ -613,7 +613,7 @@
       "app": "Install the free app “ntfy” on your phone. You need no account.",
       "topic": "Make a secret channel name, and follow it in ntfy.",
       "repo": "Make your private alerts repo on GitHub, and save the channel name there as a secret.",
-      "file": "Put watchlist.json in that repo. You get a message when it arrives."
+      "file": "Put watchlist.json in that repo by hand, or send it with one tap. You get a message when it arrives."
     },
     "guide": "Open the guide",
     "makeTopic": "Make a channel name",
@@ -663,6 +663,41 @@
     "split": "A stock split also looks like a big drop.",
     "name": "Name",
     "remove": "Stop following",
-    "alertsFor": "Alerts and note"
+    "alertsFor": "Alerts and note",
+    "send": {
+      "button": "Send to my alerts repo",
+      "busy": "Sending…",
+      "sent": "Sent. A message on your phone confirms it within a few minutes.",
+      "to": "Goes to {{repo}} on GitHub, only when you tap.",
+      "forget": "Forget the key",
+      "byHand": "Do it by hand",
+      "setup": "Send it with one tap instead",
+      "what": "With a key from GitHub, the app can replace the file in your private repo for you. You set this up once.",
+      "step": {
+        "open": "Open GitHub’s page for a new key.",
+        "filled": "The name, the end date and the only right it needs are filled in.",
+        "repo": "Under “Repository access”, choose “Only select repositories” and pick only your private alerts repo.",
+        "make": "Tap “Generate token” and copy it. GitHub shows it only once.",
+        "paste": "Fill in your repo and paste the key here."
+      },
+      "repo": "Your repo",
+      "key": "Key",
+      "connect": "Save and send",
+      "safety": "The key stays on this device and is sent only to GitHub. Anyone who gets it can read and change that one repo, so never share it. You can delete it on GitHub at any time.",
+      "wrong": {
+        "repo": "Type your GitHub name and the repo, such as name/my-alerts, or paste its address.",
+        "key": "Use a key that starts with github_pat_. Other keys open your whole account, so the app refuses them."
+      },
+      "problem": {
+        "offline": "GitHub can’t be reached. Check your connection and try again.",
+        "key": "GitHub does not accept this key. It may have ended or been deleted. Forget it here and make a new one.",
+        "repo": "This repo was not found. Check the name, and that you picked this repo when you made the key.",
+        "public": "This repo is public, so everyone could read your notes. Nothing was sent. Make it private first.",
+        "not-alerts": "There is no watchlist.json in this repo, so it is probably not your alerts repo. Nothing was sent.",
+        "rights": "This key may not change files. Make a new one: “Contents” must be “Read and write”.",
+        "busy": "The repo was busy. Try again in a minute.",
+        "other": "GitHub answered with an error. Nothing is lost: try again later, or do it by hand."
+      }
+    }
   }
 }

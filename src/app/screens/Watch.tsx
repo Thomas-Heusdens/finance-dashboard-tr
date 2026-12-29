@@ -7,6 +7,8 @@ import { snapshot } from '../../engine/snapshot.ts';
 import { dec } from '../../money.ts';
 import type { Decimal } from '../../money.ts';
 import type { WatchRules } from '../data/db.ts';
+import { NEW_KEY, SendError, isLimitedKey, readRepo, sendWatchlist } from '../data/github.ts';
+import type { Connection, SendProblem } from '../data/github.ts';
 import { useApp } from '../data/store.tsx';
 import { bigDrop, follow, matches, randomTopic, watchlistFile } from '../data/watch.ts';
 import type { Followed, Match, SearchData, State } from '../data/watch.ts';
@@ -141,7 +143,7 @@ function Copy({ text, label, after }: { text: () => string; label: string; after
 
 function Phone({ all }: { all: Followed[] }) {
   const { t, i18n } = useTranslation();
-  const { choices, choose, today } = useApp();
+  const { choices, choose, today, sample, github } = useApp();
   const [topic, setTopic] = useState<string | null>(null);
   const file = watchlistFile(all, today, i18n.language as Language);
   const content = JSON.stringify([file.language, file.items]);
@@ -157,15 +159,20 @@ function Phone({ all }: { all: Followed[] }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     taken();
   };
+  const byHand = (main: boolean) => <div className="buttons">
+    <button type="button" className={`button ${main && status !== 'same' ? 'primary' : ''}`} onClick={download}>{t('watch.download')}</button>
+    <Copy text={text} label={t('watch.copy')} after={taken} />
+  </div>;
+  const sending = useSend(text, taken);
+  // The invented sample never goes to a real repo.
+  const canSend = !sample && github !== null;
   return (
     <section>
       <h2>{t('watch.phone')}</h2>
       <p className="note above">{t('watch.phoneText')}</p>
       <p className={status === 'changed' ? 'notice' : 'note above'} role="status">{t(`watch.file.${status}`)}</p>
-      <div className="buttons">
-        <button type="button" className={`button ${status === 'same' ? '' : 'primary'}`} onClick={download}>{t('watch.download')}</button>
-        <Copy text={text} label={t('watch.copy')} after={taken} />
-      </div>
+      {canSend ? <><Send connection={github} sending={sending} main={status !== 'same'} /><More title={t('watch.send.byHand')}>{byHand(false)}</More></> : byHand(true)}
+      {!sample && !github && <More title={t('watch.send.setup')}><Connect sending={sending} /></More>}
       <More title={t('watch.setup')}>
         <ol className="steps">
           <li>{t('watch.step.app')}</li>
@@ -183,6 +190,64 @@ function Phone({ all }: { all: Followed[] }) {
       <More title={t('watch.inside')}><p>{t('watch.insideText')}</p><p className="note">{t('watch.ntfyText')}</p></More>
     </section>
   );
+}
+
+/** Sends the file, and says in plain words what happened. */
+function useSend(text: () => string, done: () => void) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | SendProblem>('idle');
+  const send = async (connection: Connection): Promise<boolean> => {
+    setState('busy');
+    try { await sendWatchlist(connection, text()); done(); setState('sent'); return true; } catch (e) { setState(e instanceof SendError ? e.problem : 'other'); return false; }
+  };
+  const message = state === 'idle' ? null : state === 'busy' || state === 'sent' ? <p className="note" role="status">{t(`watch.send.${state}`)}</p>
+    : <p className="error" role="alert">{t(`watch.send.problem.${state}`)}</p>;
+  return { send, busy: state === 'busy', message };
+}
+
+type Sending = ReturnType<typeof useSend>;
+function Send({ connection, sending: { send, busy, message }, main }: { connection: Connection; sending: Sending; main: boolean }) {
+  const { t } = useTranslation();
+  const { connect } = useApp();
+  return <>
+    <div className="buttons"><button type="button" className={`button ${main ? 'primary' : ''}`} disabled={busy} onClick={() => void send(connection)}>{t('watch.send.button')}</button></div>
+    {message}
+    <p className="note">{t('watch.send.to', { repo: connection.repo })} <button type="button" className="text" onClick={() => connect(null)}>{t('watch.send.forget')}</button></p>
+  </>;
+}
+
+function Connect({ sending: { send, busy, message } }: { sending: Sending }) {
+  const { t } = useTranslation();
+  const { connect } = useApp();
+  const [repo, setRepo] = useState('');
+  const [key, setKey] = useState('');
+  const [wrong, setWrong] = useState<'repo' | 'key' | null>(null);
+  const save = async () => {
+    const name = readRepo(repo);
+    const problem = !name ? 'repo' : !isLimitedKey(key) ? 'key' : null;
+    setWrong(problem);
+    if (!name || problem) return;
+    const connection = { repo: name, token: key.trim() };
+    // Kept only after it has worked once.
+    if (await send(connection)) connect(connection);
+  };
+  return <>
+    <p>{t('watch.send.what')}</p>
+    <ol className="steps">
+      <li><a href={NEW_KEY} target="_blank" rel="noreferrer">{t('watch.send.step.open')}</a> {t('watch.send.step.filled')}</li>
+      <li>{t('watch.send.step.repo')}</li>
+      <li>{t('watch.send.step.make')}</li>
+      <li>{t('watch.send.step.paste')}</li>
+    </ol>
+    <form className="connect" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <label className="field wide">{t('watch.send.repo')}<input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="name/my-alerts" aria-invalid={wrong === 'repo'} value={repo} onChange={(e) => setRepo(e.target.value)} /></label>
+      <label className="field wide">{t('watch.send.key')}<input type="password" autoComplete="off" placeholder="github_pat_…" aria-invalid={wrong === 'key'} value={key} onChange={(e) => setKey(e.target.value)} /></label>
+      {wrong && <p className="error" role="alert">{t(`watch.send.wrong.${wrong}`)}</p>}
+      <div className="buttons"><button type="submit" className="button primary" disabled={busy}>{t('watch.send.connect')}</button></div>
+    </form>
+    {message}
+    <p className="note">{t('watch.send.safety')}</p>
+  </>;
 }
 
 function DateField({ label, value, onSave }: { label: ReactNode; value: string | undefined; onSave: (day: string | undefined) => void }) {

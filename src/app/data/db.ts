@@ -5,6 +5,7 @@ import type { ParsedExport } from '../../import/parse.ts';
 import { dec } from '../../money.ts';
 import type { TobKind } from '../../tax/be/config.ts';
 import type { Closes } from '../../prices/files.ts';
+import type { Connection } from './github.ts';
 
 // Everything stays in this browser. Personal fields never get here: the import drops them first.
 
@@ -65,7 +66,7 @@ export interface WatchRules {
 }
 
 interface Import { txs: string; attention: Attention[]; importedOn: string }
-interface Values { import: Import; answers: Answers; settings: Settings; choices: Choices; pricesCheckedOn: string; pricesUpdated: string }
+interface Values { import: Import; answers: Answers; settings: Settings; choices: Choices; /** Apart from the choices, so a backup can never hold the key. */ github: Connection; pricesCheckedOn: string; pricesUpdated: string }
 
 class Database extends Dexie {
   values!: Table<{ key: string; value: unknown }, string>;
@@ -82,6 +83,8 @@ export async function read<K extends keyof Values>(key: K): Promise<Values[K] | 
   return (await db.values.get(key))?.value as Values[K] | undefined;
 }
 export const write = <K extends keyof Values>(key: K, value: Values[K]) => db.values.put({ key, value });
+
+export const remove = (key: keyof Values) => db.values.delete(key);
 
 export async function loadImport(): Promise<(ParsedExport & { importedOn: string }) | null> {
   const saved = await read('import');
