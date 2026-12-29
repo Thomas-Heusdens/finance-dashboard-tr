@@ -75,7 +75,7 @@ Each one ends with a demonstration and waits for approval.
 | 3 | **Allocation, Saveback tracker, tax, exemption advisor, yearly summary** (done) | Open tax points confirmed or marked as unconfirmed |
 | 4 | **Projection** (done) | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** (done) | A test alert arrives on the phone |
-| 6 | **Release**: send the watchlist with one tap (built), backup and restore, README, licence, security review | README, licence and security review finished |
+| 6 | **Release**: send the watchlist with one tap, backup and restore, README, licence and security review (done) | README, licence and security review finished |
 
 ### Milestone 1 in steps
 
@@ -134,7 +134,28 @@ No screens yet. The result is shown as a readable report in the terminal.
   ("Contents"), for at most 366 days. The app then contacts `api.github.com`, only after a tap. Doing it by hand still works.
 - The key is not encrypted on the device: the app would have to keep the password next to it. The limits of the key are the
   protection, and it can be deleted on GitHub at any time.
-- A backup must never contain the key.
+- **Backup:** one JSON file with everything typed or imported. Not in it: the key for GitHub and the downloaded prices. A file is
+  checked completely before it replaces anything, and is refused when a field is unknown or changed. The reminder comes only for
+  things that are not in the CSV, at most once a month.
+- **Not encrypted:** the CSV of Trade Republic is not either, and a forgotten password would make the backup useless.
+- **Versions of tools** with a known problem are replaced by the oldest version that fixes it, not the newest: a version of a
+  few hours old has not been looked at by anybody. The pins are under `overrides` in `package.json`.
+
+### Security review, 29 December 2026
+
+Looked at: the whole public history, the import, the storage, the page, both GitHub jobs and all packages.
+
+| Found | Done |
+|---|---|
+| The ISIN of an open page was in its address, so in the browser history and readable by add-ons | The address holds a number that means nothing elsewhere |
+| A broken address or damaged storage gave an empty page | A page that explains it, with a way to save a backup |
+| "Delete everything" could leave the list of opened pages behind (found while testing) | Fixed and tested |
+| 4 moderate known problems in the build tools, not reachable from this project | Pinned to fixed versions, `npm audit` finds none |
+| The licences of the libraries and the font were not published with the app | Published, with a link in Settings |
+
+No private values and no keys were found in the history. What stays, on purpose: data and key are not encrypted on the device,
+other sites of the same GitHub account share the web address and could read the storage (so never publish untrusted pages
+there), and add-ons or security programs that change pages can read them.
 
 ## Open points
 

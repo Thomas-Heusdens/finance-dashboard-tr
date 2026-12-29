@@ -125,7 +125,7 @@ body:has(.tabs) .foot { padding-bottom: calc(5rem + env(safe-area-inset-bottom))
 .share .part { fill: var(--value-line); } .share .mark { stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; } .rows .share { margin: 0.25rem 0; }
 .more { margin-top: 1rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); } .more + .more { margin-top: -1px; }
 .more summary { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0.625rem 0; list-style: none; color: var(--accent); cursor: pointer; } .more summary::-webkit-details-marker { display: none; } .more[open] > summary .chevron { transform: rotate(180deg); } .more > div { padding: 0.25rem 0 1.25rem; }
-.choice select { width: 100%; max-width: 24rem; } .notice + .inline, .note + .notice { margin-top: 1rem; } main > section > .notice { margin-top: 1rem; }
+.choice select { width: 100%; max-width: 24rem; } .notice p + p:not(.buttons) { margin-top: 0.5rem; } .notice + .inline, .note + .notice { margin-top: 1rem; } main > section > .notice { margin-top: 1rem; }
 .advice { margin-top: 1.25rem; } .advice > li { border-top: 1px solid var(--rule); } .advice .label { gap: 0.5rem; } .advice .label small { display: block; color: var(--soft); font-size: 0.875rem; }
 .advice .parts > p { margin: 0.25rem 0 0.5rem; } .advice .parts .strong { border-top: 1px solid var(--rule); color: var(--ink); } .advice .parts .field { color: var(--ink); }
 .words > div + div { margin-top: 0.875rem; } .words dt { font-weight: 550; } .words dd { max-width: 65ch; color: var(--soft); }

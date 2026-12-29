@@ -16,7 +16,11 @@ import { priceBook } from '../../prices/book.ts';
 import { belgium } from '../../tax/be/index.ts';
 import i18n from '../i18n.ts';
 import * as db from './db.ts';
+import { backupDue, typedContent, writeBackup } from './backup.ts';
+import type { Backup, BackupState } from './backup.ts';
 import type { Connection } from './github.ts';
+import { forgetPages } from '../pages.ts';
+import { saveFile } from '../save.ts';
 import { fetchFile, lookupOf, updatePrices } from './prices.ts';
 import type { SearchData } from './watch.ts';
 
@@ -50,6 +54,7 @@ function useStore() {
   const newest = useRef<db.Choices>({});
   const setOwnChoices = useCallback((next: db.Choices) => { newest.current = next; showChoices(next); }, []);
   const [github, setGithub] = useState<Connection | null>(null);
+  const [backup, setBackup] = useState<BackupState>({});
   const [demoChoices, setDemoChoices] = useState<db.Choices>(sampleChoices);
   const [stored, setStored] = useState<db.StoredPrices[]>([]);
   const [typed, setTyped] = useState<db.TypedPrice[]>([]);
@@ -78,10 +83,10 @@ function useStore() {
   useEffect(() => {
     void (async () => {
       try {
-        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen, connection] = await Promise.all([
-          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'), db.read('github'),
+        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen, connection, lastBackup] = await Promise.all([
+          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'), db.read('github'), db.read('backup'),
         ]);
-        setOwn(data); setGithub(connection ?? null); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
+        setOwn(data); setGithub(connection ?? null); setBackup(lastBackup ?? {}); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
         if (saved?.language) await i18n.changeLanguage(saved.language);
         setReady(true);
         // At most once a day by itself.
@@ -123,6 +128,12 @@ function useStore() {
     replaceSettings({ ...settings, ...change });
   };
 
+  const content = useMemo(() => typedContent({ answers: ownAnswers, choices: ownChoices, typed }), [ownAnswers, ownChoices, typed]);
+  const keepBackup = (next: BackupState) => {
+    setBackup(next);
+    void db.write('backup', next).catch(() => setStorageFailed(true));
+  };
+
   return {
     ready, storageFailed, sample, settings, ledger, prices, tax, answers, choices, closesOf, priceState, updated, lastImport: sample ? null : lastImport, typed: sample ? [] : typed,
     today: sample ? SAMPLE_DAY : today,
@@ -161,6 +172,25 @@ function useStore() {
       const saved: PromiseLike<unknown> = connection ? db.write('github', connection) : db.remove('github');
       void Promise.resolve(saved).catch(() => setStorageFailed(true));
     },
+    /** Only things that are not in the CSV file: that one can always be exported again. */
+    backup: { made: backup.made ?? null, due: !sample && own !== null && backupDue(content, backup, today), later: () => keepBackup({ ...backup, later: today }) },
+    async saveBackup() {
+      const day = localDay();
+      saveFile(writeBackup(await db.loadBackup(), day), `finance-dashboard-backup-${day}.json`, 'application/json');
+      keepBackup({ made: day, content });
+    },
+    /** What is on the device now, to compare with a backup. */
+    has: { txs: own?.txs.length ?? 0, any: own !== null || content !== '' },
+    /** Replaces everything on the device, except the key for GitHub. */
+    async restore(b: Backup) {
+      const state: BackupState = { made: b.made, content: typedContent(b) };
+      await db.restoreBackup(b, state);
+      const data = await db.loadImport();
+      setOwn(data); setOwnAnswers(b.answers); setOwnChoices(b.choices); setTyped(b.typed); setSettings(b.settings); setBackup(state); setLastImport(null);
+      if (b.settings.language) await i18n.changeLanguage(b.settings.language);
+      await navigator.storage?.persist?.().catch(() => false);
+      void refresh(isinsOf(data, b.choices), stored);
+    },
     typePrice(price: db.TypedPrice) {
       setTyped((old) => [...old.filter((t) => t.isin !== price.isin || t.day !== price.day), price]);
       void db.saveTyped(price).catch(() => setStorageFailed(true));
@@ -178,7 +208,7 @@ function useStore() {
       const [names, latest] = await Promise.all([fetchFile('names.json').then((x) => namesSchema.parse(x).rows).catch(() => []), fetchFile('latest.json').then((x) => latestSchema.parse(x))]);
       return { rows: names, latest };
     },
-    async deleteEverything() { await db.deleteEverything(); location.hash = ''; location.reload(); },
+    async deleteEverything() { await db.deleteEverything(); forgetPages(); location.hash = ''; location.reload(); },
   };
 }
 

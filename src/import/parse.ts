@@ -126,7 +126,8 @@ export function parseExport(csv: string): ParsedExport {
   return { txs, attention };
 }
 
-const fingerprint = (tx: Tx) => JSON.stringify(tx);
+/** The order of the fields does not matter: a restored backup can have another one. */
+const fingerprint = (tx: Tx) => JSON.stringify(Object.entries(tx).sort(([a], [b]) => (a < b ? -1 : 1)));
 
 /** Adds a new export to what is already there. Overlapping exports are safe. */
 export function mergeExports(...parts: ParsedExport[]): ParsedExport & { duplicates: number } {

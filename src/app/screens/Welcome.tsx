@@ -14,7 +14,7 @@ export function WelcomeScreen() {
         <OpenFile label={t('welcome.open')} primary />
         <button type="button" className="button" onClick={() => app.showSample(true)}>{t('welcome.try')}</button>
       </div>
-      <p className="note">{t('welcome.private')}</p>
+      <p className="note">{t('welcome.private')} <a href="#/settings">{t('welcome.restore')}</a></p>
       <LanguagePicker />
       <footer className="foot"><p>{t('disclaimer')}</p></footer>
     </main>

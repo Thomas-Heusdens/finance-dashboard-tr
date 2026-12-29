@@ -9,6 +9,7 @@ import { isIsin, readPrice } from '../data/prices.ts';
 import { useApp } from '../data/store.tsx';
 import { More, NumberField, ShareBar } from '../parts/forms.tsx';
 import { Missing, Money, useAmount, useFormats } from '../parts/shared.tsx';
+import { pageOf } from '../pages.ts';
 
 /** Conditions of Trade Republic's Belgian customer agreement, annex 9, checked on 29 December 2026. */
 const SAVEBACK = { max: '15', minimum: '50' };
@@ -136,7 +137,7 @@ function Outside({ holdings, all }: { holdings: Holding[]; all: Holding[] }) {
     <section>
       <h2>{t(title)}</h2>
       <ul className="rows">{rows.map((h) => (
-        <li key={h.isin}><a href={`#/holding/${h.isin}`}>
+        <li key={h.isin}><a href={pageOf('holding', h.isin)}>
           <span className="name">{h.name}</span><span className="amount"><Money of={h.value} /></span>
           {h.value.ok && total?.gt(0) && <span className="meta">{t('plan.ofAll', { share: f.share(h.value.value.div(total)) })}</span>}
         </a></li>

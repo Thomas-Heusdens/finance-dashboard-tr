@@ -110,7 +110,7 @@ export function TxName({ tx }: { tx: Tx }) {
 }
 
 /** Far more than any export. Stops a video from being read as text. */
-const MAX_FILE_BYTES = 20_000_000;
+export const MAX_FILE_BYTES = 20_000_000;
 
 export function OpenFile({ label, primary = false }: { label: string; primary?: boolean }) {
   const { t } = useTranslation();
@@ -121,7 +121,9 @@ export function OpenFile({ label, primary = false }: { label: string; primary?: 
     setError(null);
     try {
       if (file.size > MAX_FILE_BYTES) { setError('import.wrongFile'); return; }
-      await app.importFile(await file.text());
+      const text = await file.text();
+      if (text.trimStart().startsWith('{')) { setError('import.isBackup'); return; }
+      await app.importFile(text);
       location.hash = '#/';
     } catch (e) { setError(e instanceof NotATradeRepublicExport ? 'import.wrongFile' : 'import.failed'); }
   };

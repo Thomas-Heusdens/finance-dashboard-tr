@@ -29,7 +29,8 @@
     "private": "Je bestand blijft op dit toestel. Namen, IBAN’s en mededelingen worden verwijderd voordat er iets wordt opgeslagen.",
     "open": "Mijn CSV-bestand openen",
     "try": "Proberen met voorbeeld",
-    "storage": "Deze browser laat de app geen gegevens bewaren. Je kunt je cijfers wel bekijken, maar ze verdwijnen als je de pagina sluit."
+    "storage": "Deze browser laat de app geen gegevens bewaren. Je kunt je cijfers wel bekijken, maar ze verdwijnen als je de pagina sluit.",
+    "restore": "Back-up terugzetten"
   },
   "import": {
     "wrongFile": "Dit is geen transactiebestand van Trade Republic. Kies het CSV-bestand met al je transacties.",
@@ -38,7 +39,8 @@
     "added_one": "{{count}} nieuwe transactie toegevoegd.",
     "added_other": "{{count}} nieuwe transacties toegevoegd.",
     "known_one": "{{count}} was er al.",
-    "known_other": "{{count}} waren er al."
+    "known_other": "{{count}} waren er al.",
+    "isBackup": "Dit is een back-upbestand. Zet het terug bij Instellingen, onder Back-up."
   },
   "statement": {
     "worth": "Je beleggingen zijn <0/> waard.",
@@ -372,13 +374,14 @@
     "installNote": "Eenmaal geïnstalleerd opent de app vanaf je startscherm en werkt hij offline. Kies op Android \"App installeren\" of \"Toevoegen aan startscherm\" in het browsermenu.",
     "installNow": "De app installeren",
     "delete": "Alles verwijderen",
-    "deleteNote": "Verwijdert je transacties, antwoorden en instellingen van dit toestel. Dit kan niet ongedaan worden gemaakt. Je kunt je CSV-bestand opnieuw importeren.",
+    "deleteNote": "Verwijdert je transacties, antwoorden, volglijst en instellingen van dit toestel. Dit kan niet ongedaan gemaakt worden. Je CSV-bestand kan je opnieuw importeren, de rest komt alleen terug uit een back-up.",
     "deleteSure": "Ja, alles verwijderen",
     "cancel": "Annuleren",
     "about": "Over",
     "code": "Lees de code op GitHub",
     "tax": "De belastingpagina’s tonen",
-    "taxNote": "Voor wie in België belasting betaalt. Zet het uit als je het niet nodig hebt: je winst blijft dezelfde."
+    "taxNote": "Voor wie in België belasting betaalt. Zet het uit als je het niet nodig hebt: je winst blijft dezelfde.",
+    "licences": "Licenties van de bibliotheken en het lettertype"
   },
   "nav": {
     "label": "Pagina’s",
@@ -699,5 +702,38 @@
         "other": "GitHub gaf een fout. Er is niets verloren: probeer het later opnieuw of doe het zelf."
       }
     }
+  },
+  "backup": {
+    "title": "Back-up",
+    "text": "Eén bestand met alles op dit toestel: je transacties, doelen, belastingkeuzes, zelf getypte koersen en volglijst.",
+    "last": "Laatste back-up: {{date}}.",
+    "none": "Nog geen back-up.",
+    "save": "Back-up bewaren",
+    "saved": "Bewaard bij je downloads. Zet ook een kopie ergens anders dan op dit toestel.",
+    "failed": "De back-up kon niet gemaakt worden.",
+    "restore": "Back-up terugzetten",
+    "found_one": "Back-up van {{date}}, met {{count}} transactie.",
+    "found_other": "Back-up van {{date}}, met {{count}} transacties.",
+    "replaces_one": "Dit vervangt alles op dit toestel, dat nu {{count}} transactie heeft. Dit kan niet ongedaan gemaakt worden.",
+    "replaces_other": "Dit vervangt alles op dit toestel, dat nu {{count}} transacties heeft. Dit kan niet ongedaan gemaakt worden.",
+    "replace": "Alles vervangen",
+    "restoreNow": "Terugzetten",
+    "restored": "Je back-up is teruggezet. Heb je een nieuwer CSV-bestand, importeer dat dan opnieuw.",
+    "notRestored": "De back-up kon niet teruggezet worden. Er is niets veranderd op dit toestel.",
+    "safe": "Hou dit bestand privé: wie het opent, ziet je beleggingen. Er staan geen namen of IBAN’s in, en nooit je GitHub-sleutel.",
+    "due": "Sommige dingen die je typte, staan alleen op dit toestel. Bewaar een back-up, zodat je ze niet verliest.",
+    "dueOpen": "Naar back-up",
+    "later": "Niet nu",
+    "problem": {
+      "other-file": "Dit is geen back-up van deze app. De naam begint met finance-dashboard-backup.",
+      "newer": "Deze back-up komt van een nieuwere versie van de app. Sluit de app, open ze opnieuw en probeer nog eens.",
+      "damaged": "Deze back-up is beschadigd of gewijzigd, dus de app gebruikt hem niet. Er is niets veranderd op dit toestel."
+    }
+  },
+  "crash": {
+    "title": "Er ging iets mis.",
+    "text": "Je gegevens staan nog op dit toestel. Open de app opnieuw. Blijft dit gebeuren, bewaar dan eerst een back-up.",
+    "again": "Opnieuw openen",
+    "delete": "Laatste redmiddel: verwijder alles op dit toestel en importeer je CSV-bestand opnieuw."
   }
 }

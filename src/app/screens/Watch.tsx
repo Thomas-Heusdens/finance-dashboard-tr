@@ -15,6 +15,8 @@ import type { Followed, Match, SearchData, State } from '../data/watch.ts';
 import type { Language } from '../format.ts';
 import { More, NumberField } from '../parts/forms.tsx';
 import { Missing, Money, Percent, useAmount, useFormats } from '../parts/shared.tsx';
+import { pageOf } from '../pages.ts';
+import { saveFile } from '../save.ts';
 import { PriceSource } from './Overview.tsx';
 
 const GUIDE = 'https://github.com/Thomas-Heusdens/finance-dashboard-tr/tree/main/alerts#readme';
@@ -76,7 +78,7 @@ function Rows({ of }: { of: Followed[] }) {
       const top = !x.watched && x.now && closes ? highest(closes, x.now.day) : null;
       const from = x.watched?.price ? dec(x.watched.price) : top?.price;
       return (
-        <li key={x.isin}><a href={`#/watch/${x.isin}`}>
+        <li key={x.isin}><a href={pageOf('watch', x.isin)}>
           <span className="name">{x.name}</span>
           <span className="amount">{x.now ? <Money of={x.now.price} /> : <Missing reason="price-missing" />}</span>
           <span className="meta wide">{x.now && from && <span><Percent of={changeFrom(x.now.price, from)} /> {t(x.watched ? 'watch.sinceAdded' : 'watch.fromHigh')}</span>}</span>
@@ -106,7 +108,7 @@ function Search({ all }: { all: Followed[] }) {
   const add = (m: Match) => {
     choose({ watch: [...(choices.watch ?? []), { isin: m.isin, name: m.name, added: today, price: m.price?.price.toFixed() ?? null }] });
     void watchPrices(m.isin);
-    location.hash = `#/watch/${m.isin}`;
+    location.hash = pageOf('watch', m.isin);
   };
   return (
     <div className="search">
@@ -122,7 +124,7 @@ function Search({ all }: { all: Followed[] }) {
               <span className="name">{m.name}</span>
               <span className="amount">{m.price ? <Money of={m.price.price} /> : <Missing reason="price-missing" />}</span>
               <span className="meta">{m.isin}{m.price && <span>{t('holding.priceOn', { exchange: sample ? t('sample') : EXCHANGE, date: f.shortDate(m.price.day) })}</span>}</span>
-              {known ? <a className="change" href={`#/watch/${m.isin}`}>{t('watch.known')}</a>
+              {known ? <a className="change" href={pageOf('watch', m.isin)}>{t('watch.known')}</a>
                 : <button type="button" className="button" aria-label={t('watch.addName', { name: m.name })} onClick={() => add(m)}>{t('watch.add')}</button>}
             </li>
           );
@@ -151,12 +153,7 @@ function Phone({ all }: { all: Followed[] }) {
   const status = choices.watchFile === undefined ? 'never' : choices.watchFile === content ? 'same' : 'changed';
   const text = () => `${JSON.stringify(file, null, 2)}\n`;
   const download = () => {
-    const url = URL.createObjectURL(new Blob([text()], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'watchlist.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveFile(text(), 'watchlist.json', 'application/json');
     taken();
   };
   const byHand = (main: boolean) => <div className="buttons">
@@ -292,7 +289,7 @@ export function WatchItemScreen({ isin }: { isin: string }) {
           {watched && <div><dt>{t('watch.whenAdded')}<small>{f.shortDate(watched.added)}</small></dt><dd>{watched.price ? <><Money of={dec(watched.price)} />{now && <small><Percent of={changeFrom(now.price, dec(watched.price))} /></small>}</> : <Missing reason="price-missing" />}</dd></div>}
           {holding && <div><dt>{t('holding.average')}</dt><dd><Money of={holding.averagePrice} /></dd></div>}
         </dl>
-        <p className="links"><a href={newsLink(x.name, isin)} target="_blank" rel="noreferrer">{t('watch.news')}</a>{holding && <a href={`#/holding/${isin}`}>{t('watch.myInvestment')}</a>}</p>
+        <p className="links"><a href={newsLink(x.name, isin)} target="_blank" rel="noreferrer">{t('watch.news')}</a>{holding && <a href={pageOf('holding', isin)}>{t('watch.myInvestment')}</a>}</p>
       </section>
       <section>
         <h2>{noteTitle}</h2>

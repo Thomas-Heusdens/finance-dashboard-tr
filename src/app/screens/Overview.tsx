@@ -9,6 +9,7 @@ import { taxPage } from '../data/tax.ts';
 import { WatchBanner } from './Watch.tsx';
 import { ValueChart } from '../parts/Chart.tsx';
 import { Hidden, Missing, Money, Percent, Result, SumLine, Tags, useAmount, useFormats } from '../parts/shared.tsx';
+import { pageOf } from '../pages.ts';
 
 const amountOf = (m: Maybe) => (m.ok ? m.value : ZERO);
 
@@ -16,7 +17,7 @@ export function OverviewScreen() {
   const { t } = useTranslation();
   const f = useFormats();
   const amount = useAmount();
-  const { ledger, prices, today, lastImport, sample, tax, choices } = useApp();
+  const { ledger, prices, today, lastImport, sample, tax, choices, backup } = useApp();
   const [period, setPeriod] = useState<Period>({ kind: 'all' });
   const [day, setDay] = useState<string | null>(null);
   const valid = period.kind !== 'custom' || (period.from !== '' && period.to !== '' && period.from <= period.to);
@@ -36,6 +37,7 @@ export function OverviewScreen() {
       {lastImport && <p className="notice" role="status">{t('import.added', { count: lastImport.added })} {lastImport.duplicates > 0 && t('import.known', { count: lastImport.duplicates })}</p>}
       {count > 0 && <a className="notice ask" href="#/questions">{t('questions.banner', { count })}</a>}
       <WatchBanner />
+      {backup.due && <div className="notice"><p>{t('backup.due')}</p><p className="buttons"><a className="button" href="#/settings">{t('backup.dueOpen')}</a><button type="button" className="button" onClick={backup.later}>{t('backup.later')}</button></p></div>}
       {advice && <a className="notice ask" href="#/tax">{t('advice.banner')}</a>}
       {!since ? <h1>{t('statement.empty')}</h1> : <>
         <h1>
@@ -151,7 +153,7 @@ function Rows({ holdings }: { holdings: HoldingRow[] }) {
     <ul className="rows">
       {holdings.map((h) => (
         <li key={h.isin}>
-          <a href={`#/holding/${h.isin}`}>
+          <a href={pageOf('holding', h.isin)}>
             <span className="name">{h.name}</span>
             <span className="amount">{!h.closed && <Money of={h.value} />}</span>
             <span className="meta">{t('boughtSince', { date: f.shortDate(h.firstPurchase) })} <Tags holding={h} /></span>

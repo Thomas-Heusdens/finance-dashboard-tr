@@ -12,7 +12,7 @@ export default defineConfig({
   base: './',
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  build: { assetsInlineLimit: 0 },
+  build: { assetsInlineLimit: 0, license: { fileName: 'licences/code.txt' } },
   plugins: [react(), VitePWA({
     registerType: 'autoUpdate',
     injectRegister: 'script-defer',
@@ -21,7 +21,7 @@ export default defineConfig({
       globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       // The app keeps the prices it needs itself. Never store the big price files.
       globIgnores: ['prices/**'],
-      navigateFallbackDenylist: [/\/prices\//],
+      navigateFallbackDenylist: [/\/prices\//, /\/licences\//],
       cleanupOutdatedCaches: true,
       // A new version is used the next time the app opens, instead of waiting forever.
       skipWaiting: true,

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '../data/store.tsx';
 import { LANGUAGES } from '../format.ts';
 import { useInstall } from '../install.ts';
+import { BackupSection } from '../parts/backup.tsx';
 import { OpenFile, useFormats } from '../parts/shared.tsx';
 
 const NAMES = { en: 'English', fr: 'Français', nl: 'Nederlands' };
@@ -36,6 +37,7 @@ export function SettingsScreen() {
         <p className="note">{t('options.importNote')}</p>
         <button type="button" className="button" onClick={() => { app.showSample(!app.sample); location.hash = '#/'; }}>{t(app.sample ? 'leaveSample' : 'options.sample')}</button>
       </section>
+      {!app.sample && <BackupSection />}
       <section className="setting">
         <LanguagePicker />
         <label className="field">{t('options.theme')}
@@ -71,6 +73,7 @@ export function SettingsScreen() {
       <footer className="foot">
         <p>{t('disclaimer')}</p>
         <p>Market data by Sparcero. <a href="https://github.com/Thomas-Heusdens/finance-dashboard-tr" rel="noreferrer">{t('options.code')}</a></p>
+        <p><a href="./licences/code.txt">{t('options.licences')}</a></p>
       </footer>
     </main>
   );

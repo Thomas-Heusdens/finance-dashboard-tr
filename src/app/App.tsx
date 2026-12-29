@@ -1,7 +1,11 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { Component, useEffect, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StoreProvider, useApp } from './data/store.tsx';
+import { deleteEverything } from './data/db.ts';
+import i18n from './i18n.ts';
+import { forgetPages, isinOf } from './pages.ts';
+import { BackupButton } from './parts/backup.tsx';
 import { Hidden, Icon, useFormats } from './parts/shared.tsx';
 import { FutureScreen } from './screens/Future.tsx';
 import { HoldingScreen } from './screens/Holding.tsx';
@@ -16,12 +20,31 @@ import { WelcomeScreen } from './screens/Welcome.tsx';
 
 const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l); }, () => location.hash);
 
-export const App = () => <StoreProvider><Frame /></StoreProvider>;
+export const App = () => <Safety><StoreProvider><Frame /></StoreProvider></Safety>;
+
+/** Instead of an empty page when something goes wrong: the data can still be saved. */
+class Safety extends Component<{ children: ReactNode }, { failed: boolean; sure: boolean }> {
+  override state = { failed: false, sure: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    const t = i18n.t.bind(i18n);
+    const again = () => { location.hash = '#/'; location.reload(); };
+    return <main className="welcome">
+      <h1>{t('crash.title')}</h1>
+      <p className="lead">{t('crash.text')}</p>
+      <div className="buttons"><button type="button" className="button primary" onClick={again}>{t('crash.again')}</button><BackupButton /></div>
+      <p className="note">{t('crash.delete')}</p>
+      <div className="buttons"><button type="button" className={this.state.sure ? 'button danger' : 'button'} onClick={() => { if (this.state.sure) void deleteEverything().then(() => { forgetPages(); again(); }); else this.setState({ sure: true }); }}>{t(this.state.sure ? 'options.deleteSure' : 'options.delete')}</button></div>
+    </main>;
+  }
+}
 
 function Frame() {
   const { t, i18n } = useTranslation();
   const app = useApp();
   const [, screen = '', id = ''] = useHash().split('/');
+  const isin = isinOf(id);
   const hidden = app.settings.hidden ?? false;
   const { theme } = app.settings;
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
@@ -32,12 +55,12 @@ function Frame() {
   if (!app.ready) return <main aria-busy="true"><p className="sr">{t('loading')}</p><div className="skeleton" /><div className="skeleton short" /></main>;
   const home = screen === '';
   /** The pages of the bar at the bottom. Every other page has a way back. */
-  const main = ['', 'watch', 'plan', 'future', 'tax'].includes(screen) && !(screen === 'watch' && id);
+  const main = ['', 'watch', 'plan', 'future', 'tax'].includes(screen) && !(screen === 'watch' && isin);
   const back = screen === 'summary' ? { to: '#/tax', name: t('nav.tax') } : screen === 'watch' ? { to: '#/watch', name: t('nav.watch') } : { to: '#/', name: t('back') };
   const content = screen === 'settings' ? <SettingsScreen />
     : !app.ledger ? <WelcomeScreen />
-    : screen === 'holding' ? <HoldingScreen key={id} isin={decodeURIComponent(id)} />
-    : screen === 'watch' ? (id ? <WatchItemScreen key={id} isin={decodeURIComponent(id)} /> : <WatchScreen key={String(app.sample)} />)
+    : screen === 'holding' && isin ? <HoldingScreen key={id} isin={isin} />
+    : screen === 'watch' ? (isin ? <WatchItemScreen key={id} isin={isin} /> : <WatchScreen key={String(app.sample)} />)
     : screen === 'plan' ? <PlanScreen key={String(app.sample)} />
     : screen === 'future' ? <FutureScreen key={String(app.sample)} />
     : screen === 'tax' ? <TaxScreen key={String(app.sample)} />

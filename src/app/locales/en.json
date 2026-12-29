@@ -29,7 +29,8 @@
     "private": "Your file stays on this device. Names, IBANs and payment references are dropped before anything is saved.",
     "open": "Open my CSV file",
     "try": "Try with sample data",
-    "storage": "This browser does not let the app save data. You can still look at your numbers, but they disappear when you close the page."
+    "storage": "This browser does not let the app save data. You can still look at your numbers, but they disappear when you close the page.",
+    "restore": "Restore a backup"
   },
   "import": {
     "wrongFile": "This is not a Trade Republic transactions file. Choose the CSV file with all your transactions.",
@@ -38,7 +39,8 @@
     "added_one": "{{count}} new transaction added.",
     "added_other": "{{count}} new transactions added.",
     "known_one": "{{count}} was already here.",
-    "known_other": "{{count}} were already here."
+    "known_other": "{{count}} were already here.",
+    "isBackup": "This is a backup file. Restore it in Settings, under Backup."
   },
   "statement": {
     "worth": "Your investments are worth <0/>.",
@@ -372,13 +374,14 @@
     "installNote": "Installed, the app opens from your home screen and works offline. On Android, choose \"Install app\" or \"Add to home screen\" in the browser menu.",
     "installNow": "Install the app",
     "delete": "Delete everything",
-    "deleteNote": "Removes your transactions, answers and settings from this device. This cannot be undone. You can import your CSV file again.",
+    "deleteNote": "Removes your transactions, answers, watchlist and settings from this device. This cannot be undone. Your CSV file can be imported again, the rest only comes back from a backup.",
     "deleteSure": "Yes, delete everything",
     "cancel": "Cancel",
     "about": "About",
     "code": "Read the code on GitHub",
     "tax": "Show the tax pages",
-    "taxNote": "For people who pay tax in Belgium. Switch it off if you don’t need it: your gain stays the same."
+    "taxNote": "For people who pay tax in Belgium. Switch it off if you don’t need it: your gain stays the same.",
+    "licences": "Licences of the libraries and the font"
   },
   "nav": {
     "label": "Pages",
@@ -699,5 +702,38 @@
         "other": "GitHub answered with an error. Nothing is lost: try again later, or do it by hand."
       }
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "text": "One file with everything on this device: your transactions, targets, tax choices, typed prices and watchlist.",
+    "last": "Last backup: {{date}}.",
+    "none": "No backup yet.",
+    "save": "Save a backup",
+    "saved": "Saved in your downloads. Put a copy somewhere other than this device.",
+    "failed": "The backup could not be made.",
+    "restore": "Restore a backup",
+    "found_one": "Backup of {{date}}, with {{count}} transaction.",
+    "found_other": "Backup of {{date}}, with {{count}} transactions.",
+    "replaces_one": "It replaces everything on this device, which now has {{count}} transaction. This cannot be undone.",
+    "replaces_other": "It replaces everything on this device, which now has {{count}} transactions. This cannot be undone.",
+    "replace": "Replace everything",
+    "restoreNow": "Restore",
+    "restored": "Your backup is restored. If you have a newer CSV file, import it again.",
+    "notRestored": "The backup could not be restored. Nothing on this device has changed.",
+    "safe": "Keep this file private: whoever opens it can see your investments. It holds no names or IBANs, and never your GitHub key.",
+    "due": "Some things you typed exist only on this device. Save a backup, so you don’t lose them.",
+    "dueOpen": "Go to backup",
+    "later": "Not now",
+    "problem": {
+      "other-file": "This is not a backup of this app. Its name starts with finance-dashboard-backup.",
+      "newer": "This backup comes from a newer version of the app. Close the app, open it again and retry.",
+      "damaged": "This backup is damaged or was changed, so the app does not use it. Nothing on this device has changed."
+    }
+  },
+  "crash": {
+    "title": "Something went wrong.",
+    "text": "Your data is still on this device. Open the app again. If this keeps happening, save a backup first.",
+    "again": "Open again",
+    "delete": "Last resort: delete everything on this device, then import your CSV file again."
   }
 }

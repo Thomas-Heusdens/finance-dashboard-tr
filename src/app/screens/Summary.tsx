@@ -6,6 +6,7 @@ import { sum } from '../../money.ts';
 import { useApp } from '../data/store.tsx';
 import { summaryCsv, taxPage } from '../data/tax.ts';
 import { Money, Quantity, useFormats } from '../parts/shared.tsx';
+import { saveFile } from '../save.ts';
 
 /** One year for the tax return, on screen, on paper and as a CSV file. */
 export function SummaryScreen({ year }: { year: number }) {
@@ -15,14 +16,7 @@ export function SummaryScreen({ year }: { year: number }) {
   const page = useMemo(() => (ledger && tax ? taxPage(ledger, prices, today, tax, choices, year) : null), [ledger, prices, today, tax, choices, year]);
   if (!page) return <main><h1 className="title">{t('summary.title', { year })}</h1><p className="lead">{t('tax.page.off')}</p></main>;
   const { data } = page;
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([summaryCsv(data, t)], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `summary-${year}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = () => saveFile(summaryCsv(data, t), `summary-${year}.csv`, 'text/csv;charset=utf-8');
   const lots = data.sales.flatMap((x) => (x.lots ?? []).map((lot, i) => ({ ...lot, key: `${x.sale.sell.id}:${i}`, sale: x.sale.sell })));
   const income = [...data.dividends, ...data.interest].sort((a, b) => a.at.localeCompare(b.at));
   const all = incomeOf(income);

@@ -29,7 +29,8 @@
     "private": "Votre fichier reste sur cet appareil. Les noms, IBAN et références de paiement sont supprimés avant tout enregistrement.",
     "open": "Ouvrir mon fichier CSV",
     "try": "Essayer avec l’exemple",
-    "storage": "Ce navigateur ne permet pas à l’app d’enregistrer des données. Vous pouvez voir vos chiffres, mais ils disparaissent quand vous fermez la page."
+    "storage": "Ce navigateur ne permet pas à l’app d’enregistrer des données. Vous pouvez voir vos chiffres, mais ils disparaissent quand vous fermez la page.",
+    "restore": "Restaurer une sauvegarde"
   },
   "import": {
     "wrongFile": "Ce n’est pas un fichier de transactions Trade Republic. Choisissez le fichier CSV avec toutes vos transactions.",
@@ -38,7 +39,8 @@
     "added_one": "{{count}} nouvelle transaction ajoutée.",
     "added_other": "{{count}} nouvelles transactions ajoutées.",
     "known_one": "{{count}} était déjà là.",
-    "known_other": "{{count}} étaient déjà là."
+    "known_other": "{{count}} étaient déjà là.",
+    "isBackup": "C’est une sauvegarde. Restaurez-la dans les réglages, sous Sauvegarde."
   },
   "statement": {
     "worth": "Vos investissements valent <0/>.",
@@ -372,13 +374,14 @@
     "installNote": "Une fois installée, l’app s’ouvre depuis l’écran d’accueil et fonctionne hors ligne. Sur Android, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil » dans le menu du navigateur.",
     "installNow": "Installer l’app",
     "delete": "Tout supprimer",
-    "deleteNote": "Supprime vos transactions, réponses et réglages de cet appareil. C’est définitif. Vous pourrez réimporter votre fichier CSV.",
+    "deleteNote": "Supprime vos transactions, réponses, liste de suivi et réglages de cet appareil. C’est irréversible. Votre fichier CSV peut être réimporté ; le reste ne revient que d’une sauvegarde.",
     "deleteSure": "Oui, tout supprimer",
     "cancel": "Annuler",
     "about": "À propos",
     "code": "Lire le code sur GitHub",
     "tax": "Afficher les pages sur l’impôt",
-    "taxNote": "Pour les personnes imposées en Belgique. Désactivez-les si vous n’en avez pas besoin : votre gain reste le même."
+    "taxNote": "Pour les personnes imposées en Belgique. Désactivez-les si vous n’en avez pas besoin : votre gain reste le même.",
+    "licences": "Licences des bibliothèques et de la police"
   },
   "nav": {
     "label": "Pages",
@@ -699,5 +702,38 @@
         "other": "GitHub a répondu par une erreur. Rien n’est perdu : réessayez plus tard ou faites-le à la main."
       }
     }
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "text": "Un seul fichier avec tout ce qui est sur cet appareil : vos transactions, objectifs, choix fiscaux, prix saisis et liste de suivi.",
+    "last": "Dernière sauvegarde : {{date}}.",
+    "none": "Pas encore de sauvegarde.",
+    "save": "Enregistrer une sauvegarde",
+    "saved": "Enregistrée dans vos téléchargements. Gardez-en une copie ailleurs que sur cet appareil.",
+    "failed": "La sauvegarde n’a pas pu être créée.",
+    "restore": "Restaurer une sauvegarde",
+    "found_one": "Sauvegarde du {{date}}, avec {{count}} transaction.",
+    "found_other": "Sauvegarde du {{date}}, avec {{count}} transactions.",
+    "replaces_one": "Elle remplace tout ce qui est sur cet appareil, qui contient {{count}} transaction. C’est irréversible.",
+    "replaces_other": "Elle remplace tout ce qui est sur cet appareil, qui contient {{count}} transactions. C’est irréversible.",
+    "replace": "Tout remplacer",
+    "restoreNow": "Restaurer",
+    "restored": "Votre sauvegarde est restaurée. Si vous avez un fichier CSV plus récent, importez-le à nouveau.",
+    "notRestored": "La sauvegarde n’a pas pu être restaurée. Rien n’a changé sur cet appareil.",
+    "safe": "Gardez ce fichier privé : qui l’ouvre voit vos investissements. Il ne contient ni noms, ni IBAN, ni votre clé GitHub.",
+    "due": "Certaines choses que vous avez saisies n’existent que sur cet appareil. Faites une sauvegarde pour ne pas les perdre.",
+    "dueOpen": "Voir la sauvegarde",
+    "later": "Pas maintenant",
+    "problem": {
+      "other-file": "Ce n’est pas une sauvegarde de cette application. Son nom commence par finance-dashboard-backup.",
+      "newer": "Cette sauvegarde vient d’une version plus récente. Fermez l’application, rouvrez-la et réessayez.",
+      "damaged": "Cette sauvegarde est endommagée ou a été modifiée : l’application ne l’utilise pas. Rien n’a changé sur cet appareil."
+    }
+  },
+  "crash": {
+    "title": "Un problème est survenu.",
+    "text": "Vos données sont toujours sur cet appareil. Rouvrez l’application. Si cela se répète, enregistrez d’abord une sauvegarde.",
+    "again": "Rouvrir",
+    "delete": "En dernier recours : supprimez tout sur cet appareil, puis importez à nouveau votre fichier CSV."
   }
 }

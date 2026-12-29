@@ -16,6 +16,7 @@ import { ORDER_FEE, taxPage } from '../data/tax.ts';
 import type { TaxPage } from '../data/tax.ts';
 import { More, NumberField } from '../parts/forms.tsx';
 import { Chevron, Missing, Money, Quantity, Result, SumLine, useAmount, useFormats } from '../parts/shared.tsx';
+import { pageOf } from '../pages.ts';
 
 const minus = (m: Maybe): Maybe => less(yes(dec(0)), m);
 
@@ -265,7 +266,7 @@ function AdviceRow({ row, page }: { row: Advice; page: TaxPage }) {
             {([['low', '0.0012'], ['stock', '0.0035'], ['high', '0.0132']] as const).map(([k, r]) => <option key={k} value={k}>{f.rate(dec(r))}</option>)}
           </select>
         </label>
-        <p><a href={`#/holding/${row.isin}`}>{t('advice.see', { name: row.name, year: page.year })}</a></p>
+        <p><a href={pageOf('holding', row.isin)}>{t('advice.see', { name: row.name, year: page.year })}</a></p>
       </div>
     </li>
   );

@@ -5,6 +5,7 @@ import type { ParsedExport } from '../../import/parse.ts';
 import { dec } from '../../money.ts';
 import type { TobKind } from '../../tax/be/config.ts';
 import type { Closes } from '../../prices/files.ts';
+import type { Backup, BackupData, BackupState } from './backup.ts';
 import type { Connection } from './github.ts';
 
 // Everything stays in this browser. Personal fields never get here: the import drops them first.
@@ -65,8 +66,8 @@ export interface WatchRules {
   high?: string | undefined; highOff?: boolean; below?: string | undefined;
 }
 
-interface Import { txs: string; attention: Attention[]; importedOn: string }
-interface Values { import: Import; answers: Answers; settings: Settings; choices: Choices; /** Apart from the choices, so a backup can never hold the key. */ github: Connection; pricesCheckedOn: string; pricesUpdated: string }
+export interface StoredImport { txs: string; attention: Attention[]; importedOn: string }
+interface Values { import: StoredImport; backup: BackupState; answers: Answers; settings: Settings; choices: Choices; /** Apart from the choices, so a backup can never hold the key. */ github: Connection; pricesCheckedOn: string; pricesUpdated: string }
 
 class Database extends Dexie {
   values!: Table<{ key: string; value: unknown }, string>;
@@ -98,6 +99,22 @@ export const savePrices = (rows: StoredPrices[]) => db.prices.bulkPut(rows);
 export const loadTyped = () => db.typed.toArray();
 export const saveTyped = (price: TypedPrice) => db.typed.put(price);
 export const removeTyped = (isin: string, day: string) => db.typed.delete([isin, day]);
+
+/** Everything for a backup. The key for GitHub is never read here. */
+export async function loadBackup(): Promise<BackupData> {
+  const [own, answers, choices, settings, typed] = await Promise.all([read('import'), read('answers'), read('choices'), read('settings'), loadTyped()]);
+  return { import: own ?? null, answers: answers ?? {}, choices: choices ?? {}, settings: settings ?? {}, typed };
+}
+/** Replaces everything at once: if one part fails, the device keeps what it had. */
+export const restoreBackup = (b: Backup, state: BackupState) => db.transaction('rw', db.values, db.typed, async () => {
+  await (b.import ? write('import', b.import) : remove('import'));
+  await write('answers', b.answers);
+  await write('choices', b.choices);
+  await write('settings', b.settings);
+  await write('backup', state);
+  await db.typed.clear();
+  await db.typed.bulkPut(b.typed);
+});
 
 /** Deletes everything this app stored on the device. */
 export const deleteEverything = () => db.delete();
