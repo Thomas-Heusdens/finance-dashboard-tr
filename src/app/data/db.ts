@@ -24,7 +24,11 @@ export interface StoredPrices {
   /** Newest price of a day that was not over yet, with its time as 14:21. The close replaces it later. */
   now?: { day: string; price: string; time: string };
 }
-export interface Settings { language?: string; theme?: 'light' | 'dark'; hidden?: boolean }
+export interface Settings {
+  language?: string; theme?: 'light' | 'dark'; hidden?: boolean;
+  /** True: the list of holdings shows the gain without fees and taxes. */
+  beforeCosts?: boolean;
+}
 
 /** What the user filled in on the plan and tax pages. Numbers are text, so they stay exact. */
 export interface Choices {

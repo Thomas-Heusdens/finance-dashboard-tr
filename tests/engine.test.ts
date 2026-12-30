@@ -22,14 +22,9 @@ describe('percentages', () => {
 describe('own money invested', () => {
   const buy = trade('BUY', '2026-01-03', '4', '100', { fee: '-1.00' });
   const sell = trade('SELL', '2026-02-03', '4', '125', { fee: '-1.00' });
-  it('does not grow when sale money is invested again', () => {
+  it('grows when sale money is invested again', () => {
     const t = run([deposit('2026-01-02', '403'), buy, sell, trade('BUY', '2026-03-03', '5', '100', { fee: '-1.00' })], { [FUND]: '100' }).totals;
-    expect([t.ownMoney, t.totalPaid].map((d) => d.toFixed(2))).toEqual(['400.00', '403.00']);
-  });
-  it('grows again once the sale money was withdrawn', () => {
-    const out = row('2026-02-10', 'CASH', 'TRANSFER_INSTANT_OUTBOUND', { amount: '-501' });
-    const t = run([deposit('2026-01-02', '403'), buy, sell, out, deposit('2026-02-20', '600'), trade('BUY', '2026-03-03', '5', '100')], { [FUND]: '100' }).totals;
-    expect(t.ownMoney.toFixed(2)).toBe('900.00');
+    expect([t.ownMoney, t.totalPaid].map((d) => d.toFixed(2))).toEqual(['900.00', '903.00']);
   });
 });
 

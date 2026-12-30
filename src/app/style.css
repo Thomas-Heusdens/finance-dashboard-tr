@@ -45,6 +45,11 @@ main > section { margin-top: 2.5rem; }
 
 /* Buttons and fields */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--axis); border-radius: var(--radius); background: transparent; font-weight: 550; text-align: left; text-decoration: none; cursor: pointer; } a.button { color: var(--ink); }
+/* Two choices next to each other: the chosen one is filled, and its text is bold. */
+.switch { display: inline-flex; margin: 0.25rem 0 0.75rem; border: 1px solid var(--axis); border-radius: var(--radius); overflow: clip; }
+.switch button { min-height: 2.75rem; padding: 0 0.875rem; border: 0; background: transparent; color: var(--soft); cursor: pointer; }
+.switch button[aria-pressed='true'] { background: var(--wash); color: var(--ink); font-weight: 650; }
+.switch button:focus-visible { outline-offset: -3px; }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--page); }
 .button.danger { border-color: var(--loss); color: var(--loss); }
 .button:disabled { opacity: 0.55; cursor: default; }

@@ -1,6 +1,6 @@
 import { history } from '../../engine/history.ts';
 import { dayBefore } from '../../engine/returns.ts';
-import { ownMoney, snapshot } from '../../engine/snapshot.ts';
+import { snapshot } from '../../engine/snapshot.ts';
 import type { Snapshot } from '../../engine/snapshot.ts';
 import type { TaxModule } from '../../engine/tax.ts';
 import type { Ledger, Maybe, PriceLookup } from '../../engine/types.ts';
@@ -55,7 +55,7 @@ function sums(end: Snapshot, start: Snapshot | null, older: Decimal) {
       key: 'own', value: yes(own), note: 'explain.ownNote',
       parts: [line('explain.purchases', purchases), ...present([
         line('explain.giftPurchases', giftPurchases.neg()),
-        line('explain.reused', purchases.minus(giftPurchases).minus(own).neg()),
+        line('explain.reused', cut((x) => x.rebought).neg()),
       ])],
     },
     ...present([line('roundUp', cut((x) => x.roundUp))]).map((l) => ({ ...l, within: true })),
@@ -86,13 +86,15 @@ function sums(end: Snapshot, start: Snapshot | null, older: Decimal) {
   const share = s ? {
     start: s.portfolioValue, added: added.plus(older), older, pct: periodPct(gain, s.portfolioValue, added.plus(older)),
   } : null;
-  return { went, earned, paid: yes(added), gain, share, otherCosts: cut((x) => x.otherAccountCosts) };
+  // What came back from sales, without the money that bought the same thing back.
+  const back = cut((x) => x.proceeds.minus(x.rebought));
+  return { went, earned, paid: yes(added), gain, share, back, otherCosts: cut((x) => x.otherAccountCosts) };
 }
 
 /**
  * Percentage for a period: gain / (value at the start + money added). Money added includes order fees and purchase taxes.
- * Money of a sale from before the period that paid for a purchase in it counts as added too, only here (decided by the
- * owner). It is not in the value at the start, so without it the percentage would be far too high.
+ * Something sold before the period and bought back in it counts as added too, only here (decided by the owner). It is not
+ * in the value at the start, so without it the percentage would be far too high.
  */
 export function periodPct(gain: Maybe, startValue: Maybe, added: Decimal): Maybe {
   if (!gain.ok) return gain;
@@ -110,18 +112,22 @@ export function overview(ledger: Ledger, prices: PriceLookup, today: string, tax
   const start = days ? snapshot(ledger, prices, dayBefore(days.from), tax) : null;
   const dates = new Map(ledger.txs.map((t) => [t.id, t.date]));
   /** Bought back in this period with the money of a sale before it. */
-  const olderRebuys = (isin: string) => sum(ledger.rebuys.filter((r) => days && r.isin === isin
+  const olderRebuys = (isin?: string) => sum(ledger.rebuys.filter((r) => days && (!isin || r.isin === isin)
     && (dates.get(r.sellId) ?? '') < days.from && (dates.get(r.buyId) ?? '') >= days.from && (dates.get(r.buyId) ?? '') <= days.to)
     .map((r) => Decimal.min(r.cost, r.proceeds)));
   const rows = end.holdings.map((h) => {
     const before = start?.holdings.find((x) => x.isin === h.isin);
     const cut = (pick: (x: typeof h) => Decimal) => pick(h).minus(before ? pick(before) : ZERO);
     const gain = before ? less(h.gainAfterCosts, before.gainAfterCosts) : h.gainAfterCosts;
+    const gross = before ? less(h.gainBeforeCosts, before.gainBeforeCosts) : h.gainBeforeCosts;
+    const bought = cut((x) => x.purchaseBase).plus(olderRebuys(h.isin));
+    const costs = cut((x) => x.orderFees.plus(x.purchaseTaxes));
+    const startValue = before?.value ?? yes(ZERO);
     return {
       ...h, gain,
-      gainPct: days ? periodPct(
-        gain, before?.value ?? yes(ZERO), cut((x) => x.purchaseBase.plus(x.orderFees).plus(x.purchaseTaxes)).plus(olderRebuys(h.isin)),
-      ) : h.gainAfterCostsPct,
+      gainPct: days ? periodPct(gain, startValue, bought.plus(costs)) : h.gainAfterCostsPct,
+      /** The same without fees and taxes, as brokers usually show it. */
+      beforeCosts: { gain: gross, gainPct: days ? periodPct(gross, startValue, bought) : h.gainBeforeCostsPct },
       soldBefore: h.closed && before?.closed === true,
     };
   });
@@ -133,7 +139,7 @@ export function overview(ledger: Ledger, prices: PriceLookup, today: string, tax
   const chartEnd = end === now ? priceDate ?? today : end.day;
   const chartStart = since && days && days.from > since ? days.from : since;
   return {
-    today, since, priceDate, priceTime, days, now, ...sums(end, start, days ? ownMoney(ledger, end.day, days.from).older : ZERO),
+    today, since, priceDate, priceTime, days, now, ...sums(end, start, olderRebuys()),
     exchanges: [...new Set(now.holdings.map((h) => h.exchange).filter((e) => e !== null))],
     withoutPrice: now.holdings.filter((h) => !h.value.ok),
     holdings: open, closed: rows.filter((h) => h.closed && !h.soldBefore),

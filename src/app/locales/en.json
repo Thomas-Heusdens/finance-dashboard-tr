@@ -83,7 +83,7 @@
   "explain": {
     "purchases": "All purchases",
     "giftPurchases": "Paid with Saveback and gifts",
-    "reused": "Paid with money from earlier sales",
+    "reused": "Bought back right after selling",
     "valueNow": "Value today",
     "valueEnd": "Value at the end",
     "valueStart": "Value at the start",
@@ -91,7 +91,7 @@
     "saveback": "Saveback",
     "otherGifts": "Gifted stocks and bonuses",
     "marketNote": "What prices did to your investments, before costs.",
-    "ownNote": "Money from a sale that you invest again does not count twice.",
+    "ownNote": "Every purchase you paid for, also with money from a sale. Only buying the same thing back within 2 days does not count twice.",
     "taxNote": "TOB is the Belgian tax on each purchase and sale. The 10% held back on sale gains can often be claimed back in your tax return."
   },
   "tax": {
@@ -540,9 +540,9 @@
     "other": "Another number",
     "ownYears": "Number of years",
     "unit": "years",
-    "average_one": "Your average is {{amount}} per month, from your only full month so far. Only your own money counts.",
-    "average_other": "Your average is {{amount}} per month, over your last {{count}} full months. Only your own money counts.",
-    "averageShort": "You have no full month yet. So far, you invested {{amount}} of your own money. Type what you plan to add each month.",
+    "average_one": "Your average is {{amount}} per month, from your only full month so far. Money from sales that you invested again is not counted.",
+    "average_other": "Your average is {{amount}} per month, over your last {{count}} full months. Money from sales that you invested again is not counted.",
+    "averageShort": "You have no full month yet. So far, you invested {{amount}} of new money. Type what you plan to add each month.",
     "noAverage": "There are no purchases in your file yet. Type what you plan to add each month.",
     "changed": "After {{years}} years, it becomes {{amount}} per month.",
     "usePlan": "Use my monthly plan of {{amount}}",
@@ -748,5 +748,12 @@
     "text": "Your data is still on this device. Open the app again. If this keeps happening, save a backup first.",
     "again": "Open again",
     "delete": "Last resort: delete everything on this device, then import your CSV file again."
+  },
+  "salesBack": "Sales brought back {{amount}}. If you invest that money again, it counts as own money again.",
+  "costs": {
+    "label": "Gain of each holding",
+    "after": "After costs",
+    "before": "Before costs",
+    "beforeNote": "Gain without order fees and taxes, as Trade Republic shows it. Prices can differ a little. Your total gain above is always after costs."
   }
 }

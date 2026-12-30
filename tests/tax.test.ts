@@ -8,7 +8,7 @@ import { advise, sharesFor } from '../src/tax/be/advisor.ts';
 import type { AdviceOptions } from '../src/tax/be/advisor.ts';
 import { belgium } from '../src/tax/be/index.ts';
 import { newCarryOver, taxYear, useExemptions } from '../src/tax/be/year.ts';
-import { FUND, deposit, ledgerOf, row, trade } from './helpers.ts';
+import { FUND, deposit, ledgerOf, trade } from './helpers.ts';
 
 type Rows = Parameters<typeof ledgerOf>[0];
 const two = (m: Maybe) => (m.ok ? m.value.toFixed(2) : m.reason);
@@ -175,21 +175,15 @@ describe('money of a sale from before the period', () => {
     return overview(ledgerOf([...start, ...rows], answers), book, '2027-03-01', null, { kind: 'year' });
   };
   const sold = [trade('BUY', '2026-01-05', '10', '100'), trade('SELL', '2026-12-30', '10', '100')];
-  it('counts as added, but not as own money: sold for 1,000 in December, bought again in January', () => {
+  it('counts as own money when it is invested again: sold for 1,000 in December, bought again in January', () => {
     const o = pct([...sold, trade('BUY', '2027-01-02T10:00:00.000Z', '10', '100')]);
     // Gain 100 on 1,000.
-    expect([two(o.share!.pct), o.share!.older.toFixed(2), two(o.paid), o.holdings[0]!.gainPct.ok && o.holdings[0]!.gainPct.value.toFixed(2)]).toEqual(['0.10', '1000.00', '0.00', '0.10']);
+    expect([two(o.share!.pct), o.share!.older.toFixed(2), two(o.paid), o.holdings[0]!.gainPct.ok && o.holdings[0]!.gainPct.value.toFixed(2)]).toEqual(['0.10', '0.00', '1000.00', '0.10']);
   });
-  it('does the same for a confirmed rebuy over New Year', () => {
+  it('counts as added, but not as own money, for a confirmed rebuy over New Year', () => {
     const rows = [trade('BUY', '2026-01-05', '10', '100'), trade('SELL', '2026-12-31', '10', '100'), trade('BUY', '2027-01-02', '10', '100')];
     const key = ledgerOf([...start, ...rows]).attention.find((a) => a.code === 'rebuy')!.key;
     const o = pct(rows, { rebuys: { [key]: true } });
-    expect([two(o.share!.pct), o.share!.older.toFixed(2), two(o.holdings[0]!.gainPct)]).toEqual(['0.10', '1000.00', '0.10']);
-  });
-  it('uses the money of sales inside the period first', () => {
-    const o = pct([...sold, trade('BUY', '2026-02-05', '5', '100'), row('2027-01-04', 'CASH', 'TRANSFER_INBOUND', { amount: '1' }),
-      trade('SELL', '2027-01-05', '5', '100'), trade('BUY', '2027-01-20', '8', '100')]);
-    // 500 was already in the value at the start; only 300 comes from the sale of December.
-    expect(o.share!.older.toFixed(2)).toBe('300.00');
+    expect([two(o.share!.pct), o.share!.older.toFixed(2), two(o.paid), two(o.holdings[0]!.gainPct)]).toEqual(['0.10', '1000.00', '0.00', '0.10']);
   });
 });

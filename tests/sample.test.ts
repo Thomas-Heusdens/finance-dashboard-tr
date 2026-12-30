@@ -19,12 +19,12 @@ it('gives the independently calculated totals for the invented sample', () => {
   expect(s.reconciliation.status).toBe('ok');
   expect({
     cash: t.cash.toFixed(2), value: two(t.portfolioValue), purchases: t.purchases.toFixed(2), proceeds: t.proceeds.toFixed(2),
-    market: two(t.marketGain), gifts: t.gifts.toFixed(2), own: t.ownMoney.toFixed(2), reusable: t.reusable.toFixed(2),
+    market: two(t.marketGain), gifts: t.gifts.toFixed(2), own: t.ownMoney.toFixed(2), rebought: t.rebought.toFixed(2),
     fees: t.orderFees.toFixed(2), taxes: t.allTaxes.toFixed(2), purchaseTaxes: t.purchaseTaxes.toFixed(2),
     paid: t.totalPaid.toFixed(2), gain: two(t.totalGain), card: t.otherAccountCosts.toFixed(2),
     realCost: s.holdings.find((h) => h.isin === 'IE00BK5BQT80')?.realCost.toFixed(2),
   }).toEqual({
-    cash: '1466.31', value: '1348.50', purchases: '2345.41', proceeds: '1042.16', market: '45.25', gifts: '21.45', own: '1289.55',
-    reusable: '7.75', fees: '6.00', taxes: '26.25', purchaseTaxes: '7.14', paid: '1302.69', gain: '44.71', card: '5.00', realCost: '407.04',
+    cash: '1466.31', value: '1348.50', purchases: '2345.41', proceeds: '1042.16', market: '45.25', gifts: '21.45', own: '1879.28',
+    rebought: '444.68', fees: '6.00', taxes: '26.25', purchaseTaxes: '7.14', paid: '1892.42', gain: '44.71', card: '5.00', realCost: '407.04',
   });
 });

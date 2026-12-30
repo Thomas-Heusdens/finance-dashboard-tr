@@ -162,3 +162,20 @@ describe('texts', () => {
     expect(keys.filter((k) => !['', '_one', '_other'].some((end) => typeof find(k + end) === 'string'))).toEqual([]);
   });
 });
+
+describe('the switch to before costs', () => {
+  it('leaves out exactly the fees and taxes, for all time and for a period', () => {
+    const l = buildLedger(parseExport(csv), answers);
+    for (const period of [{ kind: 'all' }, { kind: 'year' }, { kind: 'month' }] as const) {
+      const o = overview(l, prices, TODAY, tax, period);
+      const start = period.kind === 'all' ? null : overview(l, prices, period.kind === 'year' ? '2025-12-31' : '2026-11-30', tax);
+      for (const h of [...o.holdings, ...o.closed]) {
+        const old = start?.now.holdings.find((x) => x.isin === h.isin);
+        const costs = (x?: typeof h | NonNullable<typeof old>) => (x ? x.orderFees.plus(sum(Object.values(x.taxes))) : dec(0));
+        const [net, gross] = [h.gain, h.beforeCosts.gain];
+        if (!net.ok || !gross.ok) throw new Error(h.name);
+        expect(gross.value.minus(net.value).toFixed(8), `${h.name} ${period.kind}`).toBe(costs(h).minus(costs(old)).toFixed(8));
+      }
+    }
+  });
+});

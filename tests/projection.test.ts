@@ -8,7 +8,7 @@ import { priceBook } from '../src/prices/book.ts';
 import { latestRules } from '../src/tax/be/config.ts';
 import { belgium } from '../src/tax/be/index.ts';
 import { taxAtEnd } from '../src/tax/be/projection.ts';
-import { FUND, deposit, ledgerOf, trade } from './helpers.ts';
+import { FUND, deposit, ledgerOf, row, trade } from './helpers.ts';
 
 const end = (start: number, monthly: number, years: number, rate: string, change?: { after: number; monthly: number }) => {
   const p = project({ start: dec(start), monthly: dec(monthly), years, change: change && { after: change.after, monthly: dec(change.monthly) } }, dec(rate)).at(-1)!;
@@ -46,6 +46,10 @@ describe('average own money per month', () => {
   it('says so when there is no full month yet', () => expect(own([trade('BUY', '2026-12-10', '2', '100')], '2026-12-28')).toEqual(['200.00', 1, false]));
   it('does not count money of a sale that is invested again', () => {
     expect(own([trade('BUY', '2026-01-05', '4', '100'), trade('SELL', '2026-02-05', '4', '100'), trade('BUY', '2026-02-20', '4', '100', { symbol: 'IE0000000002' })], '2026-03-01')).toEqual(['200.00', 2, true]);
+  });
+  it('counts new money again once the sale money was withdrawn', () => {
+    const rows = [trade('BUY', '2026-01-05', '4', '100'), trade('SELL', '2026-02-05', '4', '100'), row('2026-02-10', 'CASH', 'TRANSFER_INSTANT_OUTBOUND', { amount: '-99999' }), deposit('2026-02-15', '400'), trade('BUY', '2026-02-20', '4', '100')];
+    expect(own(rows, '2026-03-01')).toEqual(['400.00', 2, true]);
   });
   it('is not there without a purchase', () => expect(own([], '2026-12-28')).toBeNull());
 });

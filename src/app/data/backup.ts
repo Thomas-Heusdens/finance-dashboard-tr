@@ -60,7 +60,7 @@ const choices = strict<Choices>()({
   watch: z.array(z.strictObject({ isin: text.min(1), name: text, added: day, price: number.nullable() })).optional(),
   rules: map(rules), watchFile: z.string().max(1_000_000).optional(),
 });
-const settings = strict<Settings>()({ language: z.enum(['en', 'fr', 'nl']).optional(), theme: z.enum(['light', 'dark']).optional(), hidden: z.boolean().optional() });
+const settings = strict<Settings>()({ language: z.enum(['en', 'fr', 'nl']).optional(), theme: z.enum(['light', 'dark']).optional(), hidden: z.boolean().optional(), beforeCosts: z.boolean().optional() });
 const schema = strict<Backup>()({
   app: z.literal('finance-dashboard-tr'), version: z.literal(1), made: day,
   import: strict<StoredImport>()({ txs: z.array(tx), importedOn: day, attention: z.array(z.strictObject({

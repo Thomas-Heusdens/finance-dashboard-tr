@@ -17,7 +17,8 @@ export function OverviewScreen() {
   const { t } = useTranslation();
   const f = useFormats();
   const amount = useAmount();
-  const { ledger, prices, today, lastImport, sample, tax, choices, backup } = useApp();
+  const { ledger, prices, today, lastImport, sample, tax, choices, backup, settings, updateSettings } = useApp();
+  const gross = settings.beforeCosts ?? false;
   const [period, setPeriod] = useState<Period>({ kind: 'all' });
   const [day, setDay] = useState<string | null>(null);
   const valid = period.kind !== 'custom' || (period.from !== '' && period.to !== '' && period.from <= period.to);
@@ -62,6 +63,7 @@ export function OverviewScreen() {
             <h2>{t('went')}</h2>
             <ul>{data.went.map((l) => <SumLine key={l.key} line={l} sign={false} />)}</ul>
             <Result label={t('paid')} value={data.paid} />
+            {data.back.gt(0) && <p className="note">{t('salesBack', { amount: amount(data.back) })}</p>}
             {!data.otherCosts.isZero() && <p className="note">{t('otherCosts', { amount: amount(data.otherCosts) })}</p>}
           </section>
         </div>
@@ -71,12 +73,15 @@ export function OverviewScreen() {
         </section>
         {data.holdings.length > 0 && <section>
           <h2>{t('holdings')}</h2>
-          <Rows holdings={data.holdings} />
-          <p className="note">{t('holdingsNote')}</p>
+          <div className="switch" role="group" aria-label={t('costs.label')}>
+            {[false, true].map((b) => <button key={String(b)} type="button" aria-pressed={gross === b} onClick={() => updateSettings({ beforeCosts: b })}>{t(b ? 'costs.before' : 'costs.after')}</button>)}
+          </div>
+          <Rows holdings={data.holdings} gross={gross} />
+          <p className="note">{t(gross ? 'costs.beforeNote' : 'holdingsNote')}</p>
         </section>}
         {data.closed.length > 0 && <section>
           <h2>{t('closed')}</h2>
-          <Rows holdings={data.closed} />
+          <Rows holdings={data.closed} gross={gross} />
           <p className="note">{t('closedNote')}</p>
         </section>}
       </>}
@@ -146,21 +151,21 @@ function Steps({ lines }: { lines: Line[] }) {
   );
 }
 
-function Rows({ holdings }: { holdings: HoldingRow[] }) {
+function Rows({ holdings, gross }: { holdings: HoldingRow[]; gross: boolean }) {
   const { t } = useTranslation();
   const f = useFormats();
   return (
     <ul className="rows">
-      {holdings.map((h) => (
+      {holdings.map((h) => { const shown = gross ? h.beforeCosts : h; return (
         <li key={h.isin}>
           <a href={pageOf('holding', h.isin)}>
             <span className="name">{h.name}</span>
             <span className="amount">{!h.closed && <Money of={h.value} />}</span>
             <span className="meta">{t('boughtSince', { date: f.shortDate(h.firstPurchase) })} <Tags holding={h} /></span>
-            <span className="change">{h.gain.ok && <Money of={h.gain} sign tone />} <Percent of={h.gainPct} /></span>
+            <span className="change">{shown.gain.ok && <Money of={shown.gain} sign tone />} <Percent of={shown.gainPct} /></span>
           </a>
         </li>
-      ))}
+      ); })}
     </ul>
   );
 }

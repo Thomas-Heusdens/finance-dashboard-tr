@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Maybe } from '../src/engine/types.ts';
+import { sum } from '../src/money.ts';
 import { FUND, deposit, ledgerOf, run, trade } from './helpers.ts';
 
 const two = (m: Maybe) => (m.ok ? m.value.toFixed(2) : m.reason);
@@ -47,7 +48,20 @@ describe('sell and rebuy', () => {
   it('gives money back when rebought cheaper: 100, 110, 109', () => {
     const { s } = confirmed([...start, trade('BUY', '2026-01-05', '1', '100'), trade('SELL', '2026-09-01', '1', '110'), trade('BUY', '2026-09-02', '1', '109')], '109');
     const h = s.holdings[0]!;
-    expect([h.realCost.toFixed(2), two(h.gainBeforeCosts), s.totals.ownMoney.toFixed(2), s.totals.reusable.toFixed(2)]).toEqual(['100.00', '10.00', '100.00', '1.00']);
+    expect([h.realCost.toFixed(2), two(h.gainBeforeCosts), s.totals.ownMoney.toFixed(2)]).toEqual(['100.00', '10.00', '100.00']);
+  });
+
+  it('counts the rest of the sale as own money when it buys something else', () => {
+    const { s } = confirmed([...start, buy, sell, trade('BUY', '2026-09-02', '60', '110'), trade('BUY', '2026-09-03', '44', '100', { symbol: 'IE0000000002' })], '110');
+    expect(s.totals.ownMoney.toFixed(2)).toBe('14400.00');
+  });
+
+  it('leaves the tax the same, whatever counts as own money', () => {
+    const { s } = confirmed([...start, buy, sell, rebuy], '110');
+    const asked = ledgerOf([...start, buy, sell, rebuy]).attention.find((a) => a.code === 'rebuy')!.key;
+    const refused = run([...start, buy, sell, rebuy], { [FUND]: '110' }, { rebuys: { [asked]: false } });
+    expect([s, refused].map((x) => [x.totals.ownMoney.toFixed(2), x.holdings[0]!.taxCost.toFixed(2), x.sales[0]!.sell.amount.minus(sum(x.sales[0]!.taxLots.map((l) => l.cost))).toFixed(2)]))
+      .toEqual([['10000.00', '11000.00', '1000.00'], ['21000.00', '11000.00', '1000.00']]);
   });
 
   it('works when the purchase comes just before the sale', () => {
@@ -67,7 +81,7 @@ describe('sell and rebuy', () => {
     const h = s.holdings[0]!;
     expect([h.shares.toFixed(), h.realCost.toFixed(2), h.taxCost.toFixed(2)]).toEqual(['60', '6000.00', '6600.00']);
     expect(two(s.rebuys[0]!.taxableGain)).toBe('600.00');
-    expect(s.totals.reusable.toFixed(2)).toBe('4400.00');
+    expect([s.totals.ownMoney.toFixed(2), s.totals.rebought.toFixed(2)]).toEqual(['10000.00', '6600.00']);
   });
 
   it('counts only the overlap: sell 100, rebuy 120', () => {

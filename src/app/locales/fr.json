@@ -83,7 +83,7 @@
   "explain": {
     "purchases": "Tous les achats",
     "giftPurchases": "Payé avec Saveback et cadeaux",
-    "reused": "Payé avec l’argent de ventes",
+    "reused": "Racheté juste après la vente",
     "valueNow": "Valeur aujourd’hui",
     "valueEnd": "Valeur à la fin",
     "valueStart": "Valeur au début",
@@ -91,7 +91,7 @@
     "saveback": "Saveback",
     "otherGifts": "Actions offertes et bonus",
     "marketNote": "L’effet des cours sur vos investissements, avant frais.",
-    "ownNote": "L’argent d’une vente que vous réinvestissez ne compte pas deux fois.",
+    "ownNote": "Tous les achats que vous avez payés, aussi avec l’argent d’une vente. Seul le rachat du même titre dans les 2 jours ne compte pas deux fois.",
     "taxNote": "La TOB est la taxe belge sur chaque achat et vente. Les 10 % retenus sur les plus-values peuvent souvent être récupérés via votre déclaration d’impôts."
   },
   "tax": {
@@ -540,9 +540,9 @@
     "other": "Autre durée",
     "ownYears": "Nombre d’années",
     "unit": "ans",
-    "average_one": "Votre moyenne est de {{amount}} par mois, sur votre seul mois complet jusqu’ici. Seul votre propre argent compte.",
-    "average_other": "Votre moyenne est de {{amount}} par mois, sur vos {{count}} derniers mois complets. Seul votre propre argent compte.",
-    "averageShort": "Vous n’avez pas encore de mois complet. Jusqu’ici, vous avez investi {{amount}} de votre propre argent. Indiquez ce que vous comptez ajouter chaque mois.",
+    "average_one": "Votre moyenne est de {{amount}} par mois, sur votre seul mois complet jusqu’ici. L’argent de ventes que vous avez réinvesti n’est pas compté.",
+    "average_other": "Votre moyenne est de {{amount}} par mois, sur vos {{count}} derniers mois complets. L’argent de ventes que vous avez réinvesti n’est pas compté.",
+    "averageShort": "Vous n’avez pas encore de mois complet. Jusqu’ici, vous avez investi {{amount}} d’argent neuf. Indiquez ce que vous comptez ajouter chaque mois.",
     "noAverage": "Votre fichier ne contient pas encore d’achats. Indiquez ce que vous comptez ajouter chaque mois.",
     "changed": "Après {{years}} ans, cela devient {{amount}} par mois.",
     "usePlan": "Utiliser mon plan mensuel de {{amount}}",
@@ -748,5 +748,12 @@
     "text": "Vos données sont toujours sur cet appareil. Rouvrez l’application. Si cela se répète, enregistrez d’abord une sauvegarde.",
     "again": "Rouvrir",
     "delete": "En dernier recours : supprimez tout sur cet appareil, puis importez à nouveau votre fichier CSV."
+  },
+  "salesBack": "Vos ventes ont rapporté {{amount}}. Si vous réinvestissez cet argent, il compte à nouveau comme argent personnel.",
+  "costs": {
+    "label": "Gain de chaque position",
+    "after": "Après frais",
+    "before": "Avant frais",
+    "beforeNote": "Gain sans frais d’ordre ni taxes, comme Trade Republic l’affiche. Les cours peuvent différer un peu. Votre gain total ci-dessus est toujours après frais."
   }
 }

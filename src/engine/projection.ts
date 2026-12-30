@@ -1,5 +1,5 @@
+import { cashEffect } from './types.ts';
 import type { Ledger } from './types.ts';
-import { ownMoney } from './snapshot.ts';
 import { Decimal, ZERO, cents, dec } from '../money.ts';
 
 export interface Saving {
@@ -39,18 +39,40 @@ const monthsLater = (month: string, n: number) => {
 };
 
 /**
- * Own money invested per month: the average of the last 12 full months, or of fewer when the history is shorter.
+ * New money that went into purchases until a day. Other than own money invested, this leaves out sale money that was
+ * invested again: a look ahead must not expect that money every month. After a withdrawal or a card payment, no more
+ * sale money can be left than there is cash.
+ */
+function newMoney(ledger: Ledger, day: string): Decimal {
+  let [cash, fromSales, fresh] = [ZERO, ZERO, ZERO];
+  for (const tx of ledger.txs) {
+    if (tx.date > day) continue;
+    cash = cash.plus(cashEffect(tx));
+    if (tx.kind === 'sell') fromSales = fromSales.plus(tx.amount);
+    else if (tx.kind === 'buy') {
+      const source = ledger.sources.get(tx.id);
+      if (source === 'saveback' || source === 'gift') continue;
+      const used = Decimal.min(fromSales, tx.amount.neg());
+      fromSales = fromSales.minus(used);
+      fresh = fresh.plus(tx.amount.neg()).minus(used);
+    } else if ((tx.kind === 'transfer' || tx.kind === 'card') && tx.amount.lt(0)) fromSales = Decimal.min(fromSales, Decimal.max(cash, ZERO));
+  }
+  return fresh;
+}
+
+/**
+ * New money invested per month: the average of the last 12 full months, or of fewer when the history is shorter.
  * `asOf` is the day of the file. `full` is false when there is no full month yet: then it is the money so far.
  */
 export function averageMonthly(ledger: Ledger, asOf: string): { amount: Decimal; months: number; full: boolean } | null {
   const first = ledger.txs.filter((t) => t.kind === 'buy' && t.date <= asOf).map((t) => t.date.slice(0, 7)).sort()[0];
   if (!first) return null;
   const now = asOf.slice(0, 7);
-  if (first === now) return { amount: cents(ownMoney(ledger, asOf).own), months: 1, full: false };
+  if (first === now) return { amount: cents(newMoney(ledger, asOf)), months: 1, full: false };
   const yearAgo = monthsLater(now, -12);
   const from = yearAgo > first ? yearAgo : first;
   let months = 0;
   for (let m = from; m < now; m = monthsLater(m, 1)) months += 1;
-  const own = ownMoney(ledger, dayBefore(`${now}-01`)).own.minus(ownMoney(ledger, dayBefore(`${from}-01`)).own);
+  const own = newMoney(ledger, dayBefore(`${now}-01`)).minus(newMoney(ledger, dayBefore(`${from}-01`)));
   return { amount: cents(Decimal.max(own, ZERO).div(months)), months, full: true };
 }

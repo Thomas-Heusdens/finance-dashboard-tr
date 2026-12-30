@@ -83,7 +83,7 @@
   "explain": {
     "purchases": "Alle aankopen",
     "giftPurchases": "Betaald met Saveback en cadeaus",
-    "reused": "Betaald met geld van eerdere verkopen",
+    "reused": "Teruggekocht meteen na verkoop",
     "valueNow": "Waarde vandaag",
     "valueEnd": "Waarde op het einde",
     "valueStart": "Waarde bij het begin",
@@ -91,7 +91,7 @@
     "saveback": "Saveback",
     "otherGifts": "Gekregen aandelen en bonussen",
     "marketNote": "Wat de koersen met je beleggingen deden, voor kosten.",
-    "ownNote": "Geld uit een verkoop dat je opnieuw belegt, telt niet dubbel.",
+    "ownNote": "Elke aankoop die je betaalde, ook met geld uit een verkoop. Alleen hetzelfde terugkopen binnen 2 dagen telt niet dubbel.",
     "taxNote": "TOB is de Belgische taks op elke aankoop en verkoop. De 10% die op verkoopwinst is ingehouden, kun je vaak terugvragen via je belastingaangifte."
   },
   "tax": {
@@ -540,9 +540,9 @@
     "other": "Een ander aantal",
     "ownYears": "Aantal jaren",
     "unit": "jaar",
-    "average_one": "Je gemiddelde is {{amount}} per maand, uit je enige volledige maand tot nu toe. Alleen je eigen geld telt.",
-    "average_other": "Je gemiddelde is {{amount}} per maand, over je laatste {{count}} volledige maanden. Alleen je eigen geld telt.",
-    "averageShort": "Je hebt nog geen volledige maand. Tot nu toe belegde je {{amount}} eigen geld. Typ wat je elke maand wilt inleggen.",
+    "average_one": "Je gemiddelde is {{amount}} per maand, uit je enige volledige maand tot nu toe. Geld uit verkopen dat je opnieuw belegde, telt niet mee.",
+    "average_other": "Je gemiddelde is {{amount}} per maand, over je laatste {{count}} volledige maanden. Geld uit verkopen dat je opnieuw belegde, telt niet mee.",
+    "averageShort": "Je hebt nog geen volledige maand. Tot nu toe belegde je {{amount}} nieuw geld. Typ wat je elke maand wilt inleggen.",
     "noAverage": "Er staan nog geen aankopen in je bestand. Typ wat je elke maand wilt inleggen.",
     "changed": "Na {{years}} jaar wordt het {{amount}} per maand.",
     "usePlan": "Mijn maandplan van {{amount}} gebruiken",
@@ -748,5 +748,12 @@
     "text": "Je gegevens staan nog op dit toestel. Open de app opnieuw. Blijft dit gebeuren, bewaar dan eerst een back-up.",
     "again": "Opnieuw openen",
     "delete": "Laatste redmiddel: verwijder alles op dit toestel en importeer je CSV-bestand opnieuw."
+  },
+  "salesBack": "Verkopen brachten {{amount}} op. Als je dat geld opnieuw belegt, telt het weer als eigen geld.",
+  "costs": {
+    "label": "Winst van elke positie",
+    "after": "Na kosten",
+    "before": "Voor kosten",
+    "beforeNote": "Winst zonder orderkosten en taksen, zoals Trade Republic die toont. De koersen kunnen wat verschillen. Je totale winst hierboven is altijd na kosten."
   }
 }
