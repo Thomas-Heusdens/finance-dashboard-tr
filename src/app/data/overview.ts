@@ -1,4 +1,3 @@
-import { history } from '../../engine/history.ts';
 import { dayBefore } from '../../engine/returns.ts';
 import { snapshot } from '../../engine/snapshot.ts';
 import type { Snapshot } from '../../engine/snapshot.ts';
@@ -103,7 +102,7 @@ export function periodPct(gain: Maybe, startValue: Maybe, added: Decimal): Maybe
   return base.gt(0) ? yes(gain.value.div(base)) : { ok: false, reason: 'nothing-paid' };
 }
 
-/** Everything the Overview shows. */
+/** The totals, their parts and the holdings of a period. Home and Insights show them. */
 export function overview(ledger: Ledger, prices: PriceLookup, today: string, tax: TaxModule | null, period: Period = { kind: 'all' }) {
   const now = snapshot(ledger, prices, today, tax);
   const since = now.holdings.map((h) => h.firstPurchase).filter(Boolean).sort()[0] ?? null;
@@ -136,14 +135,11 @@ export function overview(ledger: Ledger, prices: PriceLookup, today: string, tax
   const priceDates = now.holdings.map((h) => h.priceDate).filter((d) => d !== null).sort();
   const priceDate = priceDates.at(-1) ?? null;
   const priceTime = now.holdings.flatMap((h) => (h.priceDate === priceDate && h.priceTime ? [h.priceTime] : [])).sort().at(-1) ?? null;
-  const chartEnd = end === now ? priceDate ?? today : end.day;
-  const chartStart = since && days && days.from > since ? days.from : since;
   return {
     today, since, priceDate, priceTime, days, now, ...sums(end, start, olderRebuys()),
     exchanges: [...new Set(now.holdings.map((h) => h.exchange).filter((e) => e !== null))],
     withoutPrice: now.holdings.filter((h) => !h.value.ok),
     holdings: open, closed: rows.filter((h) => h.closed && !h.soldBefore),
-    history: chartStart && chartStart <= chartEnd ? history(ledger, prices, chartStart, chartEnd) : [],
   };
 }
 export type Overview = ReturnType<typeof overview>;

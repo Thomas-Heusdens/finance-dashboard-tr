@@ -1,22 +1,33 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../data/store.tsx';
+import { Icon, Mark } from '../look/parts.tsx';
 import { OpenFile } from '../parts/shared.tsx';
-import { LanguagePicker } from './Settings.tsx';
+import { LanguageSheet, languageName } from './Settings.tsx';
 
+/** The first page: open a file, or look at the sample first. */
 export function WelcomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const app = useApp();
+  const [languages, setLanguages] = useState(false);
   return (
-    <main className="welcome">
-      <h1>{t('welcome.title')}</h1>
-      <p className="lead">{t('welcome.text')}</p>
-      <div className="buttons">
-        <OpenFile label={t('welcome.open')} primary />
-        <button type="button" className="button" onClick={() => app.showSample(true)}>{t('welcome.try')}</button>
-      </div>
-      <p className="note">{t('welcome.private')} <a href="#/settings">{t('welcome.restore')}</a></p>
-      <LanguagePicker />
-      <footer className="foot"><p>{t('disclaimer')}</p></footer>
-    </main>
+    <div className="n page deep bare intro">
+      <main>
+        <div className="top"><span className="grow" /><button type="button" className="quiet" aria-label={`${t('language')}: ${languageName(i18n.language)}`} onClick={() => setLanguages(true)}>{languageName(i18n.language)}<Icon name="down" size={16} /></button></div>
+        {app.storageFailed && <p className="alert" role="alert">{t('welcome.storage')}</p>}
+        <div className="hello">
+          <Mark />
+          <h1>{t('welcome.title')}</h1>
+          <p>{t('welcome.text')}</p>
+          <div className="chips">
+            <OpenFile label={t('welcome.open')} />
+            <button type="button" className="chip" onClick={() => app.showSample(true)}>{t('welcome.try')}</button>
+          </div>
+          <a className="link" href="#/settings/backup">{t('welcome.restore')}</a>
+        </div>
+        <p className="foot">{t('welcome.private')} {t('disclaimer')}</p>
+      </main>
+      {languages && <LanguageSheet onClose={() => setLanguages(false)} />}
+    </div>
   );
 }

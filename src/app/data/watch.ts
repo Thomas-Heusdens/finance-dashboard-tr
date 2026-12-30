@@ -1,4 +1,4 @@
-import { checkPrice, daysBetween, EARLY, lastClose } from '../../../alerts/src/rules.ts';
+import { HIGH_DAYS, addDays, checkPrice, daysBetween, EARLY, highest, lastClose } from '../../../alerts/src/rules.ts';
 import type { Checked, Close } from '../../../alerts/src/rules.ts';
 import type { Item, PriceRule, Rule, Watchlist } from '../../../alerts/src/watchlist.ts';
 import type { Holding } from '../../engine/snapshot.ts';
@@ -8,6 +8,7 @@ import type { Closes } from '../../prices/files.ts';
 import type { NameRow } from '../../prices/names.ts';
 import { searchNames } from '../../prices/names.ts';
 import type { Choices, WatchRules, Watched } from './db.ts';
+import type { ChartPoint } from './home.ts';
 import { isIsin, priceNow } from './prices.ts';
 
 /** Default size of a big drop for something owned, in percent. */
@@ -71,6 +72,44 @@ export function follow(choices: Choices, holdings: Holding[], closesOf: (isin: s
     }
     return { isin, name, watched, holding, rules, item, now, checks, states };
   });
+}
+
+/** How far the price moved, and from where: what a met rule measures from, else since it was added, else the 90-day high. */
+export function moveOf({ now, watched, states }: Followed, closes: Closes | null): { from: 'added' | 'high'; share: Decimal } | null {
+  if (!now) return null;
+  const move = (from: 'added' | 'high', before: Decimal) => (before.gt(0) ? { from, share: now.price.div(before).minus(1) } : null);
+  for (const s of states) if (s.type === 'price' && s.checked.reference) return move(s.rule.kind === 'high' ? 'high' : 'added', s.checked.reference.price);
+  if (watched?.price) return move('added', dec(watched.price));
+  return closes && move('high', highest(closes, now.day).price);
+}
+
+/** The price rule that is met, or else the one whose trigger is closest to the price. */
+export function nextAlert({ now, checks }: Followed): Followed['checks'][number] | null {
+  if (!now) return null;
+  const far = (c: Followed['checks'][number]) => c.checked.trigger.div(now.price).minus(1).abs().toNumber();
+  return [...checks].sort((a, b) => Number(b.checked.met) - Number(a.checked.met) || far(a) - far(b))[0] ?? null;
+}
+
+/** How far each price is from its next message, as a part of the price. 0 when it needs a look already. Without a price rule or a price there is nothing to tell. */
+export const gaps = (all: Followed[]): { x: Followed; gap: number }[] => all.flatMap((x) => {
+  if (x.states.length > 0) return [{ x, gap: 0 }];
+  const next = nextAlert(x);
+  return next && x.now ? [{ x, gap: next.checked.trigger.div(x.now.price).minus(1).abs().toNumber() }] : [];
+});
+
+/**
+ * The closes of the last 90 days, the same days a big drop is measured over. The trigger price is a line next to them,
+ * unless it is so far away that the closes would look flat.
+ */
+export function recentChart(closes: Closes | null, now: Close | null, trigger: Decimal | null): ChartPoint[] {
+  if (!closes || !now) return [];
+  const from = addDays(now.day, -HIGH_DAYS);
+  const points = Object.entries(closes).filter(([d]) => d > from && d <= now.day).sort(([a], [b]) => a.localeCompare(b)).map(([day, price]) => ({ day, value: dec(price) }));
+  const values = points.map((p) => p.value);
+  const [low, high] = [Decimal.min(...values), Decimal.max(...values)];
+  const all = trigger && Decimal.max(high, trigger).minus(Decimal.min(low, trigger));
+  const near = trigger !== null && all !== null && Decimal.max(high.minus(low), high.times('0.02')).gte(all.times('0.25'));
+  return points.map((p) => ({ ...p, even: near ? trigger : null }));
 }
 
 /** Without a rule there is nothing to check, so those stay out of the file. */

@@ -7,11 +7,13 @@ export from Trade Republic, on your own device. In English, French and Dutch, fo
 
 Independent project, not affiliated with Trade Republic. Not financial advice.
 
-| Overview | Plan | Watchlist | Tax |
+| Home | Insights | Plan | Watchlist |
 |---|---|---|---|
-| ![Overview: gain since the first purchase and how it is made up](docs/overview.png) | ![Plan: monthly savings compared with the target](docs/plan.png) | ![Watchlist with notes and price rules](docs/watchlist.png) | ![Tax: estimate of the Belgian capital gains tax](docs/tax.png) |
+| ![Home: total value, gain since the first purchase and a chart](docs/home.png) | ![Insights: a bar with what brought money in and what cost money](docs/insights.png) | ![Plan: the next amount divided over three funds](docs/plan.png) | ![Watchlist: how close each price is to a message](docs/watchlist.png) |
 
-*Invented sample data.*
+![On a computer: the list of holdings stays next to the page of one fund](docs/computer.png)
+
+*Invented sample data. There is a light theme too.*
 
 ## Start in three steps
 
@@ -24,13 +26,14 @@ works offline. To update later, export a new file and add it in **Settings**. Fi
 
 ## What it shows
 
-- **Overview:** your gain after fees and taxes, where it comes from, and each investment. Every total shows how it was calculated.
-- **Plan:** your savings plans, read from the file, with how to divide your next savings to get closer to your own target, and a
-  Saveback tracker.
-- **Future:** a range of what your investments could be worth later. Never a promise.
-- **Tax:** an estimate of the Belgian capital gains tax, and a yearly summary. You can switch it off.
-- **Watchlist:** what you are waiting for, with your notes. If you want, a message on your phone after a big drop, at a price
-  you choose or before results. See the [setup guide](alerts/README.md).
+- **Home:** what your investments are worth, your gain after fees and taxes, a chart you can drag, and each investment. Every total
+  shows how it was calculated.
+- **Insights:** where your gain came from and what it cost, what you paid in, how it is divided, and a Saveback tracker.
+- **Plan:** your savings plans, read from the file, with how to divide your next amount to get closer to your own target.
+  - *Look ahead:* a range of what your investments could be worth later. Never a promise.
+  - *Tax:* an estimate of the Belgian capital gains tax, and a yearly summary. You can switch it off.
+- **Watchlist:** what you are waiting for, with your notes, and how close each price is to a message. If you want, that message comes on
+  your phone: after a big drop, at a price you choose or before results. See the [setup guide](alerts/README.md).
 
 ## Your data
 
@@ -73,6 +76,7 @@ works, and prices can be typed by hand.
 
 - [Plan, milestones and choices](PLAN.md)
 - [Money, tax and privacy rules](docs/rules.md)
+- [Design: colours, charts and components](DESIGN.md)
 
 ## Licence
 

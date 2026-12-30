@@ -17,7 +17,7 @@ Trade Republic CSV ──> the app, on your device ──> your numbers
 
 ## Tools
 
-Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, Recharts, and Vitest,
+Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, own SVG charts, and Vitest,
 as proposed in the brief. Playwright is not used yet: screens are checked by hand in a browser.
 
 **Reading the CSV: use `libtraderepublic` 0.3.0 (MIT), fixed to that exact version.** It uses exact decimals, never
@@ -79,6 +79,7 @@ Each one ends with a demonstration and waits for approval.
 | 4 | **Projection** (done) | Three scenarios shown as a range |
 | 5 | **Watchlist and alerts repo** (done) | A test alert arrives on the phone |
 | 6 | **Release**: send the watchlist with one tap, backup and restore, README, licence and security review (done) | README, licence and security review finished |
+| 7 | **Redesign** (done): new look, navigation and layout for every screen (`docs/redesign.md`, `DESIGN.md`) | Every screen approved by the owner, in three languages, dark and light |
 
 ### Milestone 1 in steps
 
@@ -93,6 +94,8 @@ Each one ends with a demonstration and waits for approval.
 No screens yet. The result is shown as a readable report in the terminal.
 
 ### Milestone 2: choices made
+
+The first two points below were replaced by the redesign: Home has a chart with a break-even line, and Insights has the bars.
 
 - Design A (a sentence, then two sums) with the bars of design B, where each bar starts where the previous one stopped.
 - The second line of the chart is what was paid for the shares still owned, before costs. Not own money invested,
@@ -168,6 +171,5 @@ there), and add-ons or security programs that change pages can read them.
 | The indexed exemption for 2027. Until it is published, the 2027 tax page says "not available" | January 2027 |
 | Trade Republic's opt-out deadline in Belgium: no published date found. The app says so | Each November |
 | Official view on buying back right after a sale: none found. The app says so | When one appears |
-| Backup and restore of targets, tax choices, answers, typed prices and the watchlist | Before the release |
 
 **Later, not now:** adding a savings account from another bank.

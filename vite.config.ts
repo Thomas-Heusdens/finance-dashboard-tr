@@ -29,7 +29,7 @@ export default defineConfig({
     },
     manifest: {
       name: 'Finance dashboard', short_name: 'Finance', description: 'What your investments have really done. Independent project, not affiliated with Trade Republic.',
-      display: 'standalone', start_url: './', scope: './', background_color: '#fbfcfd', theme_color: '#fbfcfd', categories: ['finance'],
+      display: 'standalone', start_url: './', scope: './', background_color: '#09080f', theme_color: '#09080f', categories: ['finance'],
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

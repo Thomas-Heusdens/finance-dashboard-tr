@@ -5,8 +5,9 @@ import { watchlistSchema } from '../alerts/src/watchlist.ts';
 import { buildNames, pickName, readRegister, unzip } from '../jobs/prices/names.ts';
 import type { Found } from '../jobs/prices/names.ts';
 import type { Choices } from '../src/app/data/db.ts';
-import { follow, matches, randomTopic, watchlistFile } from '../src/app/data/watch.ts';
+import { follow, gaps, matches, moveOf, nextAlert, randomTopic, recentChart, watchlistFile } from '../src/app/data/watch.ts';
 import { snapshot } from '../src/engine/snapshot.ts';
+import { dec } from '../src/money.ts';
 import { buildLedger } from '../src/import/ledger.ts';
 import { parseExport } from '../src/import/parse.ts';
 import { priceBook } from '../src/prices/book.ts';
@@ -74,6 +75,47 @@ describe('watchlist', () => {
     expect([at({ results: '2027-01-01' }), at({ results: '2026-12-31' }), at({ results: TODAY }), at({ remind: '2026-12-29' }), at({ remind: '2026-12-20' })]).toEqual([[], ['results-soon'], ['results-due'], [], ['reminder']]);
   });
   it('makes channel names that nobody can guess', () => { const [a, b] = [randomTopic(), randomTopic()]; expect(a).toMatch(/^[a-z2-9]{32}$/); expect(a).not.toBe(b); });
+});
+
+describe('the page of one security', () => {
+  const MSFT = 'US5949181045';
+  const one = (isin: string, choices: Choices = sampleChoices) => of(choices).find((x) => x.isin === isin)!;
+  const day = (n: number) => new Date(Date.parse('2026-12-01') + n * 86_400_000).toISOString().slice(0, 10);
+  it('measures the change from what the met rule measures from', () => {
+    const added = moveOf(one(MSFT), closesOf(MSFT))!;
+    expect([added.from, added.share.times(100).toFixed(1)]).toEqual(['added', '-18.1']);
+    const owned = moveOf(one(FUND), closesOf(FUND))!;
+    expect([owned.from, owned.share.times(100).toFixed(1)]).toEqual(['high', '-1.0']);
+    // Followed and owned, with a big drop from the high: the number must be the one the sentence is about.
+    const both = one(STOCK, { watch: [{ isin: STOCK, name: 'x', added: '2026-12-01', price: '1' }], rules: { [STOCK]: { high: '1' } } });
+    expect([both.states.length, moveOf(both, closesOf(STOCK))!.from]).toEqual([1, 'high']);
+    expect(moveOf({ ...one(MSFT), now: null }, null)).toBeNull();
+  });
+  it('shows the rule that is met, or else the closest one', () => {
+    expect(nextAlert(one(MSFT))!.checked.trigger.toFixed(3)).toBe('365.925');
+    expect(nextAlert(one(FUND))!.rule.kind).toBe('high');
+    // How far that is, as a part of the price. What needs a look already is at 0, and without a price or a rule it stays out.
+    const far = Object.fromEntries(gaps(of(sampleChoices)).map(({ x, gap }) => [x.isin, gap]));
+    expect(far[MSFT]).toBe(0);
+    expect(far[FUND]).toBeCloseTo(1 - nextAlert(one(FUND))!.checked.trigger.div(one(FUND).now!.price).toNumber(), 10);
+    expect(gaps([{ ...one(FUND), now: null }, { ...one(FUND), checks: [] }])).toEqual([]);
+    const now = one(MSFT).now!.price;
+    const near = { watch: sampleChoices.watch, rules: { [MSFT]: { drop: '90', target: now.times('1.01').toFixed(2), targetUp: true } } };
+    expect(nextAlert(one(MSFT, near))!.rule.kind).toBe('target');
+    expect(nextAlert(one(MSFT, { watch: sampleChoices.watch }))).toBeNull();
+  });
+  it('draws only real closes of the last 90 days', () => {
+    const closes = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [day(i), String(100 + (i % 7))]));
+    const points = recentChart(closes, { day: day(98), price: dec(closes[day(98)]!) }, null);
+    expect([points.length, points[0]!.day, points.at(-1)!.day]).toEqual([90, day(9), day(98)]);
+    expect(points.every((p) => p.value!.eq(closes[p.day]!) && p.even === null)).toBe(true);
+    expect(recentChart(null, null, null)).toEqual([]);
+  });
+  it('leaves out a trigger that would make the closes look flat', () => {
+    const closes = { [day(0)]: '100', [day(1)]: '110' };
+    const line = (trigger: string) => recentChart(closes, { day: day(1), price: dec('110') }, dec(trigger))[0]!.even?.toFixed() ?? null;
+    expect([line('90'), line('105'), line('71'), line('20'), line('400')]).toEqual(['90', '105', '71', null, null]);
+  });
 });
 
 describe('search', () => {

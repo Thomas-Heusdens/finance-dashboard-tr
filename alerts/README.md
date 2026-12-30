@@ -11,7 +11,8 @@ You need a free GitHub account and an Android phone or iPhone. Setting it up tak
 
 1. Install **ntfy** from [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or the
    [App Store](https://apps.apple.com/app/ntfy/id1625396347). No account is needed.
-2. Open the finance dashboard, go to **Watchlist**, then **Set it up once**, and tap **Make a channel name**.
+2. Open the finance dashboard, go to **Watchlist** and tap **Send to my phone**. Then tap **First: get the messages working** and
+   **Make a channel name**.
 3. Tap **Copy the name**. In ntfy, tap **+**, paste the name and tap **Subscribe**. On Android the button
    **Follow it in ntfy** does this for you.
 
@@ -34,12 +35,13 @@ Within about a minute, your phone shows "The alerts work".
 
 ## 4. Your rules
 
-1. In the dashboard, open **Watchlist** and tap **Download watchlist.json**.
+1. In the dashboard, open **Watchlist** and tap **Send to my phone**. Then tap **Do it by hand** and **Download watchlist.json**.
 2. In your repo, click **Add file**, then **Upload files**, choose the file and click **Commit changes**.
 
-Or let the app do this: open **Send it with one tap instead** on the same page and follow the steps there, once.
+Or let the app do this: tap **Set up one-tap sending** on the same page and follow the steps there, once. After that, one tap on
+**Send to my phone** sends your new rules.
 
-You get a message that the new list arrived. Repeat step 4 each time the dashboard says that your rules changed.
+You get a message that the new list arrived. By hand, repeat step 4 each time the dashboard says that your rules changed.
 If your phone names the second download `watchlist (1).json`, that is fine: the job uses the newest one.
 
 ## Good to know

@@ -25,7 +25,8 @@ export interface StoredPrices {
   now?: { day: string; price: string; time: string };
 }
 export interface Settings {
-  language?: string; theme?: 'light' | 'dark'; hidden?: boolean;
+  language?: string; /** Not set: dark. */
+  theme?: 'light' | 'dark' | 'auto'; hidden?: boolean;
   /** True: the list of holdings shows the gain without fees and taxes. */
   beforeCosts?: boolean;
 }

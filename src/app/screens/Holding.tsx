@@ -1,85 +1,111 @@
 import { useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import type { Tx } from '../../engine/types.ts';
+import { useTranslation } from 'react-i18next';
+import type { Maybe, Tx } from '../../engine/types.ts';
+import { priceChart } from '../data/home.ts';
+import type { ChartPoint } from '../data/home.ts';
 import { holdingDetail } from '../data/holding.ts';
 import type { HoldingDetail } from '../data/holding.ts';
-import { line } from '../data/overview.ts';
+import type { Line } from '../data/overview.ts';
 import { readPrice } from '../data/prices.ts';
 import { useApp } from '../data/store.tsx';
-import { PriceChart } from '../parts/Chart.tsx';
-import { Money, Percent, Quantity, Result, SumLine, useAmount, useFormats } from '../parts/shared.tsx';
+import { Chart } from '../look/chart.tsx';
+import type { Mark } from '../look/chart.tsx';
+import { Code, Go, Item, Periods, useLength } from '../look/page.tsx';
+import type { PeriodState } from '../look/page.tsx';
+import { Icon, Sheet, Top } from '../look/parts.tsx';
 import { pageOf } from '../pages.ts';
-import { PriceSource } from './Overview.tsx';
+import { Money, Percent, PriceSource, Quantity, useAmount, useFormats } from '../parts/shared.tsx';
 
-export function HoldingScreen({ isin }: { isin: string }) {
+type SheetName = 'gain' | 'transactions' | 'rebuys' | 'details';
+
+/** One investment since it was bought: what it is worth, the gain, and its price next to the average price paid. */
+export function Holding({ isin, state, onCalendar }: { isin: string; state: PeriodState; onCalendar: () => void }) {
   const { t } = useTranslation();
   const f = useFormats();
   const amount = useAmount();
-  const { ledger, prices, today, sample, tax } = useApp();
-  const [day, setDay] = useState<string | null>(null);
+  const { ledger, prices, today, tax, sample, settings } = useApp();
+  const [at, setAt] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetName | null>(null);
   const data = useMemo(() => (ledger ? holdingDetail(ledger, prices, today, tax, isin) : null), [ledger, prices, today, tax, isin]);
-  if (!data) return <main><h1>{t('holding.notFound')}</h1></main>;
-  const h = data.holding;
-  const gain = h.gainAfterCosts;
-  const mood = !gain.ok ? null : gain.value.isZero() ? 'even' : gain.value.gt(0) ? 'ahead' : 'behind';
-  const sentence = !mood ? null : !h.closed || mood === 'even' ? mood : mood === 'ahead' ? 'closedAhead' : 'closedBehind';
-  const exchange = h.exchange === 'typed' ? t('prices.typed') : sample ? t('sample') : h.exchange;
-
-  return (
-    <main>
-      <h1 className="title">{h.name}</h1>
-      <p className="lead">
-        {h.closed ? t('holding.closed') : <Trans i18nKey="holding.worth" components={[<strong key="v"><Money of={h.value} /></strong>, <Quantity key="q" of={h.shares} />]} />}{' '}
-        {sentence && gain.ok && <Trans i18nKey={`holding.${sentence}`} components={[
-          <strong key="g" className={mood === 'behind' ? 'loss' : 'gain'}><Money of={gain.value.abs()} /></strong>]} />}
-      </p>
-      {!h.closed && <p className="links"><a href={pageOf('watch', h.isin)}>{t('watch.alertsFor')}</a></p>}
-      {data.attention.length > 0 && <a className="notice ask" href="#/questions">{t('questions.banner', { count: data.attention.length })}</a>}
-
-      <div className="sums">
-        <section>
-          <h2>{t('holding.gain')}</h2>
-          <ul>{data.gain.map((l) => <SumLine key={l.key} line={l} sign />)}</ul>
-          <Result label={t('holding.before')} value={h.gainBeforeCosts} sign />
-          {h.gainBeforeCostsPct.ok && <p className="note">{t('holding.onPaid', { percent: f.percent(h.gainBeforeCostsPct.value) })}</p>}
-          <ul>{data.costs.map((l) => <SumLine key={l.key} line={l} sign />)}</ul>
-          <Result label={t('holding.after')} value={h.gainAfterCosts} sign />
-          {h.gainAfterCostsPct.ok && <p className="note">{t('holding.onPaid', { percent: f.percent(h.gainAfterCostsPct.value) })}</p>}
-          {!h.dividends.isZero() && <p className="note">{t('holding.dividends', { amount: amount(data.dividends) })}</p>}
-        </section>
-        <section>
-          <h2>{t('holding.facts')}</h2>
-          <dl className="facts">
-            {!h.closed && <>
-              <div><dt>{t('holding.quantity')}</dt><dd><Quantity of={h.shares} /></dd></div>
-              <div><dt>{t('holding.average')}</dt><dd><Money of={h.averagePrice} /></dd></div>
-              <div><dt>{t('holding.price')}{h.priceDate && <small>{t('holding.priceOn', { exchange, date: h.priceTime ? `${f.shortDate(h.priceDate)}, ${h.priceTime}` : f.shortDate(h.priceDate) })}</small>}</dt><dd><Money of={h.price} /></dd></div>
-            </>}
-            <div><dt>{t('holding.first')}</dt><dd>{f.date(h.firstPurchase)}</dd></div>
-            {data.yearly.ok && <div><dt>{t('holding.yearly')}</dt><dd><Percent of={data.yearly} /></dd></div>}
-            <div><dt>{t('holding.isin')}</dt><dd>{h.isin}</dd></div>
-          </dl>
-          <h2 className="next">{t('holding.sources')}</h2>
-          <ul>{data.sources.map((s) => <SumLine key={s.source} line={line(`holding.source.${s.source}`, s.amount)} sign={false} />)}</ul>
-        </section>
+  const points = useMemo(() => (data ? priceChart(data, state.period, today) : []), [data, state.period, today]);
+  const marks = useMemo((): Mark[] => {
+    const [first, last] = [points[0]?.day ?? '', points.at(-1)?.day ?? ''];
+    return (data?.trades ?? []).filter((x) => x.date >= first && x.date <= last).map((x) => ({ day: x.date, price: x.price, kind: x.kind }));
+  }, [data, points]);
+  const h = data?.holding;
+  const gross = settings.beforeCosts ?? false;
+  const gain: Maybe = !h ? { ok: false, reason: 'other' } : gross ? h.gainBeforeCosts : h.gainAfterCosts;
+  const main = h && !h.closed ? h.value : gain;
+  const size = useLength(main);
+  if (!data || !h) return <section className="hero"><Top back="#/" /><p className="nothing">{t('holding.notFound')}</p></section>;
+  const pct = gross ? h.gainBeforeCostsPct : h.gainAfterCostsPct;
+  const point = points.find((p) => p.day === at) ?? null;
+  const last = points.findLast((p) => p.value !== null);
+  const price: Maybe = point ? (point.value ? { ok: true, value: point.value } : { ok: false, reason: 'price-missing' }) : !h.closed ? h.price : last?.value ? { ok: true, value: last.value } : h.price;
+  const traded = marks.filter((m) => m.day === point?.day);
+  const since = t('home.since', { date: f.shortDate(h.firstPurchase) });
+  // A price of a day that is not over always shows its time.
+  const time = (day: string) => (day === h.priceDate && h.priceTime ? `, ${h.priceTime}` : '');
+  const text = (p: ChartPoint) => `${f.date(p.day)}${time(p.day)}: ${p.value ? amount(p.value) : t('notAvailable')}`;
+  const empty = !points.some((p) => p.value);
+  return <>
+    <section className="hero">
+      <Top back="#/" />
+      {data.attention.length > 0 && <a className="notes" href="#/questions"><span>{t('questions.banner', { count: data.attention.length })}</span><Icon name="right" size={16} /></a>}
+      <div className="figures">
+        <h1 className="who"><Code name={h.name} /><span>{h.name}</span></h1>
+        <p className="big" style={size}>{h.closed ? <Money of={gain} sign tone /> : <Money of={h.value} />}</p>
+        <button type="button" className="gainline" onClick={() => setSheet('gain')}>
+          {!h.closed && main.ok && <Money of={gain} sign tone />}{main.ok && <Percent of={pct} tone />}<span className="when">{h.closed ? t('holding.closed') : gross ? t('home.beforeCosts', { since }) : since}<span className="sr">, {t('home.how')}</span><Icon name="info" size={18} /></span>
+        </button>
+        {!h.closed && !h.price.ok && !sample && <button type="button" className="go small" onClick={() => setSheet('details')}>{t('typed.title')}</button>}
       </div>
+      <dl className="prices">
+        <div><dt><i className="key" />{point ? `${f.shortDate(point.day)}${time(point.day)}${traded.map((m) => ` · ${t(`tx.${m.kind}`)}`).filter((x, i, all) => all.indexOf(x) === i).join('')}` : h.closed && last ? f.shortDate(last.day) : `${t('home.price')}${h.priceDate ? ` · ${f.dayMonth(h.priceDate)}${time(h.priceDate)}` : ''}`}</dt><dd><Money of={price} /></dd></div>
+        {h.averagePrice.ok && <div><dt><i className="key dots" />{t('home.paidAverage')}</dt><dd><Money of={h.averagePrice} /></dd></div>}
+      </dl>
+      {empty ? <p className="nothing">{t('chart.none')}</p> : <Chart points={points} marks={marks} id={`${state.id}:${points.length}`} at={at} onAt={setAt} name={t('chart.priceTitle')} text={text} />}
+      <Periods state={state} onCalendar={onCalendar} />
+    </section>
+    <section className="list more-of">
+      <dl className="facts">
+        {!h.closed && <div><dt>{t('holding.quantity')}</dt><dd><Quantity of={h.shares} /></dd></div>}
+        <div><dt>{t('holding.first')}</dt><dd>{f.shortDate(h.firstPurchase)}</dd></div>
+        {data.yearly.ok && <div><dt>{t('holding.yearly')}</dt><dd><Percent of={data.yearly} /></dd></div>}
+      </dl>
+      <ul className="links">
+        <Go onClick={() => setSheet('transactions')} name={t('holding.transactions')} count={data.transactions.length} />
+        {data.rebuys.length > 0 && <Go onClick={() => setSheet('rebuys')} name={t('rebuy.title')} count={data.rebuys.length} />}
+        <Go onClick={() => setSheet('details')} name={t('home.details')} />
+        {!h.closed && <Go href={pageOf('watch', h.isin)} name={t('watch.alertsFor')} />}
+      </ul>
+      <p className="foot">{h.exchange === 'typed' ? t('prices.typed') : <PriceSource exchanges={h.exchange ? [h.exchange] : []} sample={sample} />}</p>
+    </section>
+    {sheet === 'gain' && <Gain data={data} onClose={() => setSheet(null)} />}
+    {sheet === 'transactions' && <Sheet title={t('holding.transactions')} onClose={() => setSheet(null)}><ul className="trades">{data.transactions.map((tx) => <Transaction key={tx.id} tx={tx} source={ledger?.sources.get(tx.id)} />)}</ul></Sheet>}
+    {sheet === 'rebuys' && <Rebuys data={data} onClose={() => setSheet(null)} />}
+    {sheet === 'details' && <Details data={data} onClose={() => setSheet(null)} />}
+  </>;
+}
 
-      <section>
-        <h2>{t('chart.priceTitle')}</h2>
-        <PriceChart data={data} day={day} onDay={setDay} />
-        <p className="note"><PriceSource exchanges={h.exchange ? [h.exchange] : []} sample={sample} /></p>
-      </section>
-
-      {data.rebuys.length > 0 && <Rebuys data={data} />}
-
-      <section>
-        <h2>{t('holding.transactions')}</h2>
-        <ul className="rows">{data.transactions.map((tx) => <Transaction key={tx.id} tx={tx} source={ledger?.sources.get(tx.id)} />)}</ul>
-      </section>
-      {!h.closed && !sample && <TypePrice isin={isin} />}
-      <footer className="foot"><p>{t('disclaimer')}</p></footer>
-    </main>
-  );
+/** From today's value to the gain after costs, step by step. */
+function Gain({ data, onClose }: { data: HoldingDetail; onClose: () => void }) {
+  const { t } = useTranslation();
+  const f = useFormats();
+  const amount = useAmount();
+  const h = data.holding;
+  const paid = (m: Maybe) => (m.ok ? t('holding.onPaid', { percent: f.percent(m.value) }) : undefined);
+  const lines = (all: Line[]) => all.map((l) => <Item key={l.key} name={t(l.key)}><Money of={l.value} sign /></Item>);
+  return <Sheet title={t('home.how')} onClose={onClose}>
+    <ul className="sums">
+      {lines(data.gain)}
+      <Item strong name={t('holding.before')} note={paid(h.gainBeforeCostsPct)}><Money of={h.gainBeforeCosts} sign tone /></Item>
+      {lines(data.costs)}
+      <Item strong name={t('holding.after')} note={paid(h.gainAfterCostsPct)}><Money of={h.gainAfterCosts} sign tone /></Item>
+    </ul>
+    {!h.dividends.isZero() && <p>{t('holding.dividends', { amount: amount(data.dividends) })}</p>}
+    {h.averagePrice.ok && <p>{t('home.level')}</p>}
+  </Sheet>;
 }
 
 function Transaction({ tx, source }: { tx: Tx; source: string | undefined }) {
@@ -90,39 +116,51 @@ function Transaction({ tx, source }: { tx: Tx; source: string | undefined }) {
   const costs = [!tx.fee.isZero() && t('tx.fee', { amount: amount(tx.fee.neg()) }), !tx.tax.isZero() && t('tx.tax', { amount: amount(tx.tax.neg()) })].filter(Boolean).join(', ');
   return (
     <li>
-      <span className="name">{t(`tx.${tx.kind}`)} {tx.kind === 'buy' && source && source !== 'manual' && <span className="tag">{t(`holding.source.${source}`)}</span>}</span>
-      <span className="amount"><Money of={tx.amount} sign /></span>
-      <span className="meta">{f.shortDate(tx.date)}{trade && <span><Quantity of={trade.shares} /> × <Money of={trade.price} /></span>}</span>
-      <span className="change soft">{costs}</span>
+      <span>{t(`tx.${tx.kind}`)}{tx.kind === 'buy' && source && source !== 'manual' && <> · {t(`holding.source.${source}`)}</>}</span>
+      <Money of={tx.amount} sign />
+      <small>{f.shortDate(tx.date)}{trade && <> · <Quantity of={trade.shares} /> × <Money of={trade.price} /></>}</small>
+      <small>{costs}</small>
     </li>
   );
 }
 
-function Rebuys({ data }: { data: HoldingDetail }) {
+function Rebuys({ data, onClose }: { data: HoldingDetail; onClose: () => void }) {
   const { t } = useTranslation();
   const f = useFormats();
-  return (
-    <section>
-      <h2>{t('rebuy.title')}</h2>
-      <dl className="facts">
-        <div><dt>{t('rebuy.realCost')}<small>{t('rebuy.realCostNote')}</small></dt><dd><Money of={data.holding.realCost} /></dd></div>
-        <div><dt>{t('rebuy.taxCost')}<small>{t('rebuy.taxCostNote')}</small></dt><dd><Money of={data.holding.taxCost} /></dd></div>
-      </dl>
-      {data.rebuys.map((r) => (
-        <div key={r.rebuy.key} className="rebuy">
-          <h3>{t('rebuy.dates', { sold: f.shortDate(r.sell.date), bought: f.shortDate(r.buy.date) })}</h3>
-          <dl className="facts">
-            <div><dt>{t('rebuy.shares')}</dt><dd><Quantity of={r.rebuy.shares} /></dd></div>
-            <div><dt>{t('rebuy.taxable')}</dt><dd><Money of={r.taxableGain} sign /></dd></div>
-            <div><dt>{t('rebuy.avoided')}</dt><dd><Money of={r.potentialTaxAvoided} /></dd></div>
-            <div><dt>{t('rebuy.costs')}</dt><dd><Money of={r.costs.neg()} sign /></dd></div>
-            <div className="strong"><dt>{t('rebuy.net')}</dt><dd><Money of={r.netBenefit} sign /></dd></div>
-          </dl>
-        </div>
-      ))}
-      <p className="note">{t('rebuy.note')}</p>
-    </section>
-  );
+  return <Sheet title={t('rebuy.title')} onClose={onClose}>
+    <ul className="sums">
+      <Item name={t('rebuy.realCost')} note={t('rebuy.realCostNote')}><Money of={data.holding.realCost} /></Item>
+      <Item name={t('rebuy.taxCost')} note={t('rebuy.taxCostNote')}><Money of={data.holding.taxCost} /></Item>
+    </ul>
+    {data.rebuys.map((r) => <div key={r.rebuy.key}>
+      <h3>{t('rebuy.dates', { sold: f.shortDate(r.sell.date), bought: f.shortDate(r.buy.date) })}</h3>
+      <ul className="sums">
+        <Item name={t('rebuy.shares')}><Quantity of={r.rebuy.shares} /></Item>
+        <Item name={t('rebuy.taxable')}><Money of={r.taxableGain} sign /></Item>
+        <Item name={t('rebuy.avoided')}><Money of={r.potentialTaxAvoided} /></Item>
+        <Item name={t('rebuy.costs')}><Money of={r.costs.neg()} sign /></Item>
+        <Item strong name={t('rebuy.net')}><Money of={r.netBenefit} sign tone /></Item>
+      </ul>
+    </div>)}
+    <p>{t('rebuy.note')}</p>
+  </Sheet>;
+}
+
+function Details({ data, onClose }: { data: HoldingDetail; onClose: () => void }) {
+  const { t } = useTranslation();
+  const f = useFormats();
+  const { sample } = useApp();
+  const h = data.holding;
+  const exchange = h.exchange === 'typed' ? t('prices.typed') : sample ? t('sample') : h.exchange;
+  return <Sheet title={t('home.details')} onClose={onClose}>
+    <ul className="sums">
+      {!h.closed && <Item name={t('holding.price')} note={h.priceDate ? t('holding.priceOn', { exchange, date: h.priceTime ? `${f.shortDate(h.priceDate)}, ${h.priceTime}` : f.shortDate(h.priceDate) }) : undefined}><Money of={h.price} /></Item>}
+      <Item name={t('holding.isin')}><span>{h.isin}</span></Item>
+    </ul>
+    <h3>{t('holding.sources')}</h3>
+    <ul className="sums">{data.sources.map((s) => <Item key={s.source} name={t(`holding.source.${s.source}`)}><Money of={s.amount} /></Item>)}</ul>
+    {!h.closed && !sample && <TypePrice isin={h.isin} />}
+  </Sheet>;
 }
 
 function TypePrice({ isin }: { isin: string }) {
@@ -138,23 +176,18 @@ function TypePrice({ isin }: { isin: string }) {
     setWrong(!price || !day || day > today);
     if (price && day && day <= today) { typePrice({ isin, day, price }); setText(''); }
   };
-  return (
-    <section>
-      <h2>{t('typed.title')}</h2>
-      <p className="note above">{t('typed.text')}</p>
-      <form className="fields" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <label>{t('typed.price')}<input inputMode="decimal" autoComplete="off" value={text} aria-invalid={wrong} onChange={(e) => setText(e.target.value)} /></label>
-        <label>{t('typed.day')}<input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} /></label>
-        <button type="submit" className="button">{t('typed.save')}</button>
-      </form>
-      {wrong && <p className="error" role="alert">{t('typed.wrong')}</p>}
-      {mine.length > 0 && <>
-        <h3>{t('typed.list')}</h3>
-        <ul>{mine.map((p) => (
-          <li key={p.day} className="line"><span>{f.date(p.day)}: {f.typedPrice(p.price)}</span>
-            <button type="button" className="text" onClick={() => removePrice(isin, p.day)}>{t('typed.remove')}</button></li>
-        ))}</ul>
-      </>}
-    </section>
-  );
+  return <>
+    <h3>{t('typed.title')}</h3>
+    <p>{t('typed.text')}</p>
+    <form className="dates" onSubmit={(e) => { e.preventDefault(); save(); }}>
+      <label>{t('typed.price')}<input inputMode="decimal" autoComplete="off" value={text} aria-invalid={wrong} onChange={(e) => setText(e.target.value)} /></label>
+      <label>{t('typed.day')}<input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} /></label>
+      {wrong && <p role="alert">{t('typed.wrong')}</p>}
+      <button type="submit" className="go">{t('typed.save')}</button>
+    </form>
+    {mine.length > 0 && <>
+      <h3>{t('typed.list')}</h3>
+      <ul className="sums">{mine.map((p) => <li key={p.day}><span>{f.date(p.day)}: {f.typedPrice(p.price)}</span><button type="button" className="link" onClick={() => removePrice(isin, p.day)}>{t('typed.remove')}</button></li>)}</ul>
+    </>}
+  </>;
 }

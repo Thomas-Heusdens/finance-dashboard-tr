@@ -32,6 +32,9 @@ export function formats(language: Language) {
     signedEuro: (d: Decimal) => signedEuro.format(text(d, 2)),
     /** Without cents, for a look far ahead. */
     wholeEuro: (d: Decimal, sign = false) => (sign ? signedWholeEuro : wholeEuro).format(text(d, 0)),
+    /** From low to high with one euro sign: "€ 70.100 – 102.000". */
+    range: (low: Decimal, high: Decimal) => (low.toFixed(0) === high.toFixed(0) ? wholeEuro.format(text(low, 0))
+      : language === 'fr' ? `${whole.format(text(low, 0))} – ${wholeEuro.format(text(high, 0))}` : `${wholeEuro.format(text(low, 0))} – ${whole.format(text(high, 0))}`),
     percent: (d: Decimal) => percent.format(text(d, 6)),
     /** A part of a whole, without a sign. */
     share: (d: Decimal) => share.format(text(d, 6)),

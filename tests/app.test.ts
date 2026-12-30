@@ -161,6 +161,9 @@ describe('texts', () => {
     expect(keys.length).toBeGreaterThan(100);
     expect(keys.filter((k) => !['', '_one', '_other'].some((end) => typeof find(k + end) === 'string'))).toEqual([]);
   });
+  it('says in words that importing the same file again added nothing', () => {
+    for (const l of [en, fr, nl]) expect(l.import.added_zero).toMatch(/^[A-Z][^{]+\.$/);
+  });
 });
 
 describe('the switch to before costs', () => {
