@@ -73,6 +73,45 @@ export function monthsBetween(first: string, last: string): string[] {
 /** Days after its usual day before a plan counts as missing: weekends, holidays and the time the file needs. */
 const LATE = 5;
 
+export type Rhythm = 'weekly' | 'twice' | 'monthly' | 'quarterly';
+/** Longest normal time between two runs, in days. */
+const PERIOD: Record<Rhythm, number> = { weekly: 7, twice: 17, monthly: 31, quarterly: 92 };
+const rhythmOf = (gap: number): Rhythm => (gap <= 10 ? 'weekly' : gap <= 20 ? 'twice' : gap <= 62 ? 'monthly' : 'quarterly');
+const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
+
+export interface ActivePlan extends Target { rhythm: Rhythm }
+
+/**
+ * The savings plans that still run, in euros per month. The file does not say how often a plan runs, so that comes
+ * from the days it ran. It counts as monthly until two of the last three gaps say otherwise: one short gap can
+ * also be a plan that moved to another day of the month.
+ */
+export function activePlans(ledger: Ledger, asOf: string): ActivePlan[] {
+  const byIsin = new Map<string, { name: string; days: Map<string, Decimal> }>();
+  for (const t of ledger.txs) {
+    if (t.kind !== 'buy' || t.date > asOf || ledger.sources.get(t.id) !== 'plan') continue;
+    const one = byIsin.get(t.isin) ?? { name: t.name, days: new Map<string, Decimal>() };
+    one.name = t.name;
+    one.days.set(t.date, (one.days.get(t.date) ?? ZERO).minus(t.amount));
+    byIsin.set(t.isin, one);
+  }
+  return [...byIsin].flatMap(([isin, { name, days }]) => {
+    const runs = [...days].sort(([a], [b]) => a.localeCompare(b));
+    const [last, before] = [runs.at(-1), runs.at(-2)];
+    if (!last) return [];
+    const gaps = runs.slice(1).map(([day], i) => rhythmOf(daysBetween(runs[i]?.[0] ?? day, day))).slice(-3);
+    const rhythm = gaps.find((g, i) => gaps.indexOf(g) !== i) ?? 'monthly';
+    if (daysBetween(last[0], asOf) > PERIOD[rhythm] + LATE) return [];
+    const amount = {
+      weekly: () => last[1].times(52).div(12),
+      twice: () => last[1].plus(before?.[1] ?? ZERO),
+      monthly: () => last[1],
+      quarterly: () => last[1].div(3),
+    }[rhythm]();
+    return [{ isin, name, amount: cents(amount), rhythm }];
+  });
+}
+
 export interface PlanMonth {
   month: string;
   /** Savings plans that ran, by security. Without Saveback. */

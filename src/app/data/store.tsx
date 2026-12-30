@@ -9,7 +9,7 @@ import type { Answers, Ledger, PriceLookup } from '../../engine/types.ts';
 import { buildLedger } from '../../import/ledger.ts';
 import { mergeExports, parseExport } from '../../import/parse.ts';
 import type { ParsedExport } from '../../import/parse.ts';
-import { latestSchema } from '../../prices/files.ts';
+import { latestSchema, nowSchema } from '../../prices/files.ts';
 import type { Closes } from '../../prices/files.ts';
 import { namesSchema } from '../../prices/names.ts';
 import { priceBook } from '../../prices/book.ts';
@@ -21,7 +21,7 @@ import type { Backup, BackupState } from './backup.ts';
 import type { Connection } from './github.ts';
 import { forgetPages } from '../pages.ts';
 import { saveFile } from '../save.ts';
-import { fetchFile, lookupOf, updatePrices } from './prices.ts';
+import { fetchFile, lookupOf, updatePrices, withNow } from './prices.ts';
 import type { SearchData } from './watch.ts';
 
 type Own = ParsedExport & { importedOn: string };
@@ -29,6 +29,8 @@ type PriceState = 'idle' | 'loading' | 'failed';
 export interface ImportResult { added: number; duplicates: number }
 
 const SAMPLE_DAY = '2026-12-28';
+/** New prices come about once an hour. Asking a bit more often finds them soon after, and an unchanged file costs almost nothing. */
+const CHECK_EVERY = 15 * 60_000;
 /** Today where the user is, as 2026-12-28. The only place where the app reads the clock. */
 const localDay = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
 
@@ -64,18 +66,25 @@ function useStore() {
   const [today, setToday] = useState(localDay);
   const [lastImport, setLastImport] = useState<ImportResult | null>(null);
 
+  /** When all prices were last checked, and whether that is happening now. */
+  const checked = useRef(0);
+  const busy = useRef(false);
+
   const refresh = useCallback(async (isins: string[], have: db.StoredPrices[], all = true) => {
     if (isins.length === 0) return;
     setPriceState('loading');
+    busy.current = true;
     const update = await updatePrices(isins, have, fetchFile).catch(() => null);
+    busy.current = false;
     setPriceState(update ? 'idle' : 'failed');
     if (!update) return;
+    if (all) checked.current = Date.now();
     const { rows, latest } = update;
     setStored((old) => [...old.filter((o) => !isins.includes(o.isin)), ...rows]);
     setUpdated(latest.updated);
     try {
       await db.savePrices(rows);
-      if (all) await db.write('pricesCheckedOn', localDay());
+      if (all) await db.write('pricesCheckedAt', checked.current);
       await db.write('pricesUpdated', latest.updated);
     } catch { setStorageFailed(true); }
   }, []);
@@ -83,36 +92,40 @@ function useStore() {
   useEffect(() => {
     void (async () => {
       try {
-        const [data, answers, prices, byHand, saved, checkedOn, lastUpdate, chosen, connection, lastBackup] = await Promise.all([
-          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedOn'), db.read('pricesUpdated'), db.read('choices'), db.read('github'), db.read('backup'),
+        const [data, answers, prices, byHand, saved, checkedAt, lastUpdate, chosen, connection, lastBackup] = await Promise.all([
+          db.loadImport(), db.read('answers'), db.loadPrices(), db.loadTyped(), db.read('settings'), db.read('pricesCheckedAt'), db.read('pricesUpdated'), db.read('choices'), db.read('github'), db.read('backup'),
         ]);
         setOwn(data); setGithub(connection ?? null); setBackup(lastBackup ?? {}); setOwnChoices(chosen ?? {}); setOwnAnswers(answers ?? {}); setStored(prices); setTyped(byHand); setSettings(saved ?? {}); setUpdated(lastUpdate ?? null);
         if (saved?.language) await i18n.changeLanguage(saved.language);
         setReady(true);
-        // At most once a day by itself.
-        if (checkedOn !== localDay()) await refresh(isinsOf(data, chosen ?? {}), prices);
+        checked.current = checkedAt ?? 0;
+        if (Math.abs(Date.now() - checked.current) > CHECK_EVERY) await refresh(isinsOf(data, chosen ?? {}), prices);
       } catch { setStorageFailed(true); setReady(true); }
     })();
   }, [refresh, setOwnChoices]);
 
-  // An installed app can stay open for days: check the date again when it comes back on screen.
+  // An installed app can stay open for days: check the date and the prices when it comes back on screen, and while it is.
   useEffect(() => {
     const check = () => {
-      if (document.visibilityState !== 'visible' || localDay() === today) return;
+      if (!ready || document.visibilityState !== 'visible') return;
       setToday(localDay());
-      void refresh(isinsOf(own, ownChoices), stored);
+      if (!busy.current && Math.abs(Date.now() - checked.current) > CHECK_EVERY) void refresh(isinsOf(own, ownChoices), stored);
     };
+    const timer = setInterval(check, 5 * 60_000);
     document.addEventListener('visibilitychange', check);
-    return () => document.removeEventListener('visibilitychange', check);
-  }, [today, own, ownChoices, stored, refresh]);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); };
+  }, [ready, own, ownChoices, stored, refresh]);
 
   const answers = sample ? demoAnswers : ownAnswers;
   const input = useMemo(() => (sample ? parseExport(sampleCsv) : own), [sample, own]);
   const ledger: Ledger | null = useMemo(() => (input ? buildLedger(input, answers) : null), [input, answers]);
   const prices: PriceLookup = useMemo(() => (sample ? priceBook(samplePrices) : lookupOf(stored, typed)), [sample, stored, typed]);
 
-  const closesOf = useCallback((isin: string): Closes | null =>
-    (sample ? (samplePrices as Record<string, { closes: Closes }>)[isin]?.closes : stored.find((s) => s.isin === isin)?.closes) ?? null, [sample, stored]);
+  const closesOf = useCallback((isin: string): Closes | null => {
+    if (sample) return (samplePrices as Record<string, { closes: Closes }>)[isin]?.closes ?? null;
+    const found = stored.find((s) => s.isin === isin);
+    return found ? withNow(found) : null;
+  }, [sample, stored]);
 
   const choices = sample ? demoChoices : ownChoices;
   const { taxOff } = choices;
@@ -205,8 +218,8 @@ function useStore() {
     /** Names and newest prices of all securities, only when somebody searches. The typed text never leaves the device. */
     async loadSearch(): Promise<SearchData> {
       if (sample) return sampleSearch();
-      const [names, latest] = await Promise.all([fetchFile('names.json').then((x) => namesSchema.parse(x).rows).catch(() => []), fetchFile('latest.json').then((x) => latestSchema.parse(x))]);
-      return { rows: names, latest };
+      const [names, latest, now] = await Promise.all([fetchFile('names.json').then((x) => namesSchema.parse(x).rows).catch(() => []), fetchFile('latest.json').then((x) => latestSchema.parse(x)), fetchFile('now.json').then((x) => nowSchema.parse(x)).catch(() => null)]);
+      return { rows: names, latest, now };
     },
     async deleteEverything() { await db.deleteEverything(); forgetPages(); location.hash = ''; location.reload(); },
   };

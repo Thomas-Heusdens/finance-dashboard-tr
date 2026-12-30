@@ -28,6 +28,15 @@ export const partSchema = z.object({
 });
 export type Part = z.infer<typeof partSchema>;
 
+/**
+ * Today's newest prices while the exchange is open, with their time in minutes after midnight in Germany.
+ * Apart from the closes, because they still change. Empty when the exchange is closed.
+ */
+export const nowSchema = z.object({
+  version: z.literal(1), updated: z.string(), day, prices: z.record(z.string(), z.tuple([price, z.number().int().min(0).max(1439)])),
+});
+export type Now = z.infer<typeof nowSchema>;
+
 export type Closes = Record<string, string>;
 
 /** JSON numbers keep every digit we need: the shortest text of the number is the price as published. */

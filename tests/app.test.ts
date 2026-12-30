@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fromText, toText } from '../src/app/data/db.ts';
 import { holdingDetail } from '../src/app/data/holding.ts';
@@ -150,5 +150,15 @@ describe('tax page and yearly summary', () => {
   });
   it('checks the last digit of an ISIN', () => {
     expect(['IE00BK5BQT80', 'US0378331005', 'IE00BK5BQT81', 'IE00BK5BQT8', ''].map(isIsin)).toEqual([true, true, false, false, false]);
+  });
+});
+
+describe('texts', () => {
+  it('exist for every key the screens name, so no code name shows up on a page', () => {
+    const find = (key: string) => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], en);
+    const files = readdirSync('src/app', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+    const keys = files.flatMap((f) => [...readFileSync(`src/app/${f}`, 'utf8').matchAll(/(?:\bt\(|i18nKey=)'?"?([a-z]\w*(?:\.\w+)*)['"]/g)].map((m) => m[1] ?? ''));
+    expect(keys.length).toBeGreaterThan(100);
+    expect(keys.filter((k) => !['', '_one', '_other'].some((end) => typeof find(k + end) === 'string'))).toEqual([]);
   });
 });

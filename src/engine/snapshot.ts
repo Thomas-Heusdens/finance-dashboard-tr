@@ -26,6 +26,8 @@ export interface Holding {
   taxLots: Lot[];
   price: Maybe;
   priceDate: string | null;
+  /** Only for a price of a day that is not over: the time of the trade, as 14:21. */
+  priceTime: string | null;
   exchange: string | null;
   value: Maybe;
   /** All purchases and sales, before costs. */
@@ -206,7 +208,7 @@ export function snapshot(ledger: Ledger, prices: PriceLookup, day: string, tax: 
       firstPurchase: (buys[0] ?? mine[0])?.date ?? '',
       averagePrice: shares.isZero() ? no('nothing-held') : yes(realCost.div(shares)),
       realCost, taxCost: sum(position.taxLots.map((l) => l.cost)), realLots: position.realLots, taxLots: position.taxLots,
-      price, priceDate: found?.ok ? found.date : null, exchange: found?.ok ? found.exchange : null, value,
+      price, priceDate: found?.ok ? found.date : null, priceTime: found?.ok ? found.time ?? null : null, exchange: found?.ok ? found.exchange : null, value,
       purchases, proceeds, purchaseBase, bySource, orderFees, purchaseTaxes, taxes,
       dividends: sum(dividends.map((d) => d.amount)), dividendTax: sum(dividends.map((d) => d.tax.neg())),
       gainBeforeCosts, gainAfterCosts,

@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { allocation, planMonths, splitNewMoney } from '../src/engine/plan.ts';
+import { planOf } from '../src/app/data/plan.ts';
+import { activePlans, allocation, planMonths, splitNewMoney } from '../src/engine/plan.ts';
 import { dec, sum } from '../src/money.ts';
 import { FUND, deposit, ledgerOf, row, run, trade } from './helpers.ts';
 
@@ -64,5 +65,41 @@ describe('savings plans and Saveback by month', () => {
   });
   it('reports a stopped plan once, and shows empty months', () => {
     expect(months('2026-04-25').map((m) => m[3])).toEqual(['', OTHER, FUND, '']);
+  });
+});
+
+describe('savings plans that run now', () => {
+  const STOCK = 'US0000000002';
+  const plan = (at: string, size: string, symbol = FUND, more = {}) => trade('BUY', at, '1', size, { description: 'Savings plan execution x', symbol, ...more });
+  const own = (at: string, size: string, symbol: string, more = {}) => trade('BUY', at, '1', size, { description: 'Buy trade x', symbol, ...more });
+  const ledger = (rows: Parameters<typeof ledgerOf>[0]) => ledgerOf([deposit('2025-01-02', '99999'), ...rows]);
+  const active = (rows: Parameters<typeof ledgerOf>[0], asOf: string) => activePlans(ledger(rows), asOf).map((p) => [p.isin, p.amount.toFixed(2), p.rhythm]);
+
+  it('takes savings plans and leaves out orders placed by hand, with or without a fee', () => {
+    const rows = [plan('2026-12-16', '60'), plan('2026-12-16', '40', OTHER), own('2026-12-22', '300', STOCK, { fee: '-1.00' }), own('2026-12-28', '20', STOCK)];
+    expect(active(rows, '2026-12-28')).toEqual([[FUND, '60.00', 'monthly'], [OTHER, '40.00', 'monthly']]);
+  });
+  it('follows a new amount, a new fund and a stock in the plan', () => {
+    const rows = [plan('2026-12-16', '60'), plan('2027-01-04', '25', STOCK, { asset_class: 'STOCK' }), plan('2027-01-18', '70'), plan('2027-01-18', '10', OTHER)];
+    expect(active(rows, '2027-01-20')).toEqual([[FUND, '70.00', 'monthly'], [STOCK, '25.00', 'monthly'], [OTHER, '10.00', 'monthly']]);
+  });
+  it('counts weekly, twice a month and every three months as euros per month', () => {
+    const weekly = ['2026-12-02', '2026-12-09', '2026-12-16', '2026-12-23'].map((d) => plan(d, '30'));
+    expect(active(weekly, '2026-12-28')).toEqual([[FUND, '130.00', 'weekly']]);
+    expect(active(['2026-11-16', '2026-12-02', '2026-12-16'].map((d) => plan(d, '30')), '2026-12-28')).toEqual([[FUND, '60.00', 'twice']]);
+    expect(active(['2026-06-16', '2026-09-16', '2026-12-16'].map((d) => plan(d, '30')), '2026-12-28')).toEqual([[FUND, '10.00', 'quarterly']]);
+  });
+  it('does not count double when a monthly plan moves to another day', () => {
+    expect(active([plan('2026-12-16', '60'), plan('2027-01-02', '60')], '2027-01-05')).toEqual([[FUND, '60.00', 'monthly']]);
+  });
+  it('leaves out a plan that stopped, and what happened after the file', () => {
+    expect(active([plan('2026-11-16', '60'), plan('2026-12-16', '40', OTHER)], '2026-12-28')).toEqual([[OTHER, '40.00', 'monthly']]);
+    expect(active([plan('2026-12-16', '60')], '2026-12-10')).toEqual([]);
+  });
+  it('uses the file until the user types a target, and says when the two differ', () => {
+    const l = ledger([plan('2026-12-16', '60')]);
+    const page = (amount?: string) => { const p = planOf(l, '2026-12-28', amount ? { targets: [{ isin: FUND, name: 'A', amount }] } : {}); return [p.typed, p.monthly.toFixed(2), p.other?.toFixed(2) ?? null]; };
+    expect([page(), page('60'), page('80')]).toEqual([[false, '60.00', null], [true, '60.00', null], [true, '80.00', '60.00']]);
+    expect(planOf(l, '2026-12-28', { targets: [] }).typed).toBe(false);
   });
 });

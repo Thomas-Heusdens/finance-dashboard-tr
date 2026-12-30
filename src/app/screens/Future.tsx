@@ -33,7 +33,7 @@ export function FutureScreen() {
         <section><h2>{t('future.chart', { year: data.endYear })}</h2><ProjectionChart data={data} /></section>
         <Outcome data={data} />
       </>}
-      <footer className="foot"><p>{t('future.warning')}</p>{tax && <p>{t('tax.note')}</p>}<p>{t('disclaimer')}</p></footer>
+      <footer className="foot"><p>{t('future.warning')}</p>{tax && <p>{t('rebuy.note')}</p>}<p>{t('disclaimer')}</p></footer>
     </main>
   );
 }
@@ -47,10 +47,10 @@ function Inputs({ data }: { data: Projection }) {
   const [custom, setCustom] = useState(!YEARS.includes(data.years));
   // A new number from a button has to appear in the field as well.
   const [round, setRound] = useState(0);
-  const { average, targets } = data;
+  const { average, plan } = data;
   return <>
     <div className="inline">
-      <NumberField key={round} label={t('future.monthly')} value={mine.monthly ?? data.monthly.toFixed()} placeholder={average?.amount.toFixed().replace('.', ',')} onSave={(v) => set({ monthly: v ?? undefined })} />
+      <NumberField key={round} label={t('future.monthly')} value={mine.monthly ?? data.monthly.toFixed()} placeholder={data.usual.toFixed().replace('.', ',')} onSave={(v) => set({ monthly: v ?? undefined })} />
       <div className="field"><label htmlFor="years">{t('future.years')}</label>
         <select id="years" value={custom ? 'other' : data.years} onChange={(e) => { const own = e.target.value === 'other'; setCustom(own); if (!own) set({ years: Number(e.target.value) }); }}>
           {YEARS.map((y) => <option key={y} value={y}>{t('future.inYears', { years: y })}</option>)}
@@ -59,10 +59,11 @@ function Inputs({ data }: { data: Projection }) {
       {custom && <NumberField label={t('future.ownYears')} unit={t('future.unit')} range={[1, MAX_YEARS]} value={String(data.years)} onSave={(v) => set({ years: v === null ? DEFAULT_YEARS : Number(v) })} />}
     </div>
     <p className="note">
-      {average ? t(average.full ? 'future.average' : 'future.averageShort', { amount: amount(average.amount), count: average.months }) : t('future.noAverage')}
+      {data.source === 'typed' ? t('future.typed') : data.source === 'plan' ? <Trans i18nKey="future.fromPlan" components={[<a key="a" href="#/plan" />]} />
+        : average ? t(average.full ? 'future.average' : 'future.averageShort', { amount: amount(average.amount), count: average.months }) : t('future.noAverage')}
       {data.change && <> {t('future.changed', { amount: amount(data.change.monthly), years: data.change.after })}</>}
     </p>
-    {targets.gt(0) && !targets.eq(data.monthly) && <button type="button" className="text start" onClick={() => { set({ monthly: targets.toFixed() }); setRound(round + 1); }}>{t('future.usePlan', { amount: amount(targets) })}</button>}
+    {data.source === 'typed' && plan.gt(0) && <button type="button" className="text start" onClick={() => { set({ monthly: undefined }); setRound(round + 1); }}>{t('future.usePlan', { amount: amount(plan) })}</button>}
     <More title={t('future.change')}>
       <p className="note above">{t('future.changeNote')}</p>
       <NumberField label={t('future.changeAfter')} unit={t('future.unit')} range={[1, MAX_YEARS - 1]} value={mine.changeAfter} onSave={(v) => set({ changeAfter: v ?? undefined })} />

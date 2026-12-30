@@ -9,11 +9,11 @@ Trade Republic CSV ──> the app, on your device ──> your numbers
                               ^
                               | plain price files, same website
                               |
-        daily GitHub job ─────┘ <── Sparcero (Tradegate prices in euros)
+       hourly GitHub job ─────┘ <── Sparcero (Tradegate prices in euros)
 ```
 
 - **The app** is a set of static files on GitHub Pages. Your CSV never leaves your device.
-- **The daily job** runs on GitHub's computers. It has the only market data key and never sees anyone's CSV.
+- **The price job** runs on GitHub's computers. It has the only market data key and never sees anyone's CSV.
 
 ## Tools
 
@@ -38,17 +38,20 @@ maintainer, so it stays behind our own import module and can be replaced. That m
 | `src/tax/be/` | Belgian rules and the yearly config file |
 | `scripts/` | Terminal report and privacy check |
 | `src/app/` | Screens, translations, storage |
-| `jobs/prices/` | The daily price job |
+| `jobs/prices/` | The price job |
 | `alerts/` | The job for the private alerts repo. The app uses its rules too |
 | `price-test/` | Milestone 0, kept as a record |
 | `private/` | Your real data. Never committed |
 
-## The daily price job
+## The price job
 
 - **Source:** Tradegate prices from Sparcero. In the test it covered every security, and every real purchase price fell
   within that day's range.
-- **When:** once per trading day in the evening, after Tradegate closes, at an odd minute as Sparcero asks. The day's own
-  close counts from 22:20 German time. Before that, the job uses the previous close.
+- **When:** every hour on weekdays while Tradegate is open, and once after it closes, at an odd minute as Sparcero asks.
+  The day's own close counts from 22:20 German time. Sparcero gets prices about 15 minutes after the trade.
+- **During the day:** the newest prices go in a file of their own, `now.json`, each with its time. The closes stay apart, so
+  a price of the afternoon can never end up in the history. If the prices of today look wrong, only those are left out.
+- **Alerts** on the phone still use closes, once a day.
 - **What it publishes:** one small file with the latest price of about 7,500 securities (about 67 KB), and the history
   split over 64 files (14 MB in total, about 65 KB each to download). The app keeps what it has already downloaded.
 - **Safety check:** if far fewer securities arrive than the day before, or the format is wrong, it publishes nothing.
@@ -94,7 +97,7 @@ No screens yet. The result is shown as a readable report in the terminal.
 - Design A (a sentence, then two sums) with the bars of design B, where each bar starts where the previous one stopped.
 - The second line of the chart is what was paid for the shares still owned, before costs. Not own money invested,
   because that stays the same after a sale while the value drops.
-- The app downloads prices by itself at most once a day. A typed price is used until a newer published one exists.
+- The app looks for new prices when it opens and while it is on screen, at most every 15 minutes. A typed price is used until a newer published one exists.
 - A new version of the app is used the next time it is opened.
 - Backup and restore comes with the settings of a later milestone. Until then the CSV itself is the backup.
 

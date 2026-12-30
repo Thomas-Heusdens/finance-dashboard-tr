@@ -19,7 +19,11 @@ export const fromText = (text: string): Tx[] =>
     Object.fromEntries(Object.entries(tx).map(([k, v]) => [k, AMOUNTS.has(k) && typeof v === 'string' ? dec(v) : v])) as unknown as Tx);
 
 export interface TypedPrice { isin: string; day: string; price: string }
-export interface StoredPrices { isin: string; closes: Closes; checkedUpTo: string }
+export interface StoredPrices {
+  isin: string; closes: Closes; checkedUpTo: string;
+  /** Newest price of a day that was not over yet, with its time as 14:21. The close replaces it later. */
+  now?: { day: string; price: string; time: string };
+}
 export interface Settings { language?: string; theme?: 'light' | 'dark'; hidden?: boolean }
 
 /** What the user filled in on the plan and tax pages. Numbers are text, so they stay exact. */
@@ -67,7 +71,7 @@ export interface WatchRules {
 }
 
 export interface StoredImport { txs: string; attention: Attention[]; importedOn: string }
-interface Values { import: StoredImport; backup: BackupState; answers: Answers; settings: Settings; choices: Choices; /** Apart from the choices, so a backup can never hold the key. */ github: Connection; pricesCheckedOn: string; pricesUpdated: string }
+interface Values { import: StoredImport; backup: BackupState; answers: Answers; settings: Settings; choices: Choices; /** Apart from the choices, so a backup can never hold the key. */ github: Connection; /** In milliseconds. */ pricesCheckedAt: number; pricesUpdated: string }
 
 class Database extends Dexie {
   values!: Table<{ key: string; value: unknown }, string>;

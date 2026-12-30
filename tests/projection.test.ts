@@ -69,6 +69,12 @@ describe('the page', () => {
     const p = page({});
     expect([p.start.ok && p.start.value.toFixed(2), p.monthly.toFixed(2), p.years, p.endYear, p.scenarios.map((s) => s.percent)]).toEqual(['1650.00', '750.00', 20, 2046, ['4', '6', '8']]);
   });
+  it('adds the monthly plan when there is one, not the orders placed by hand', () => {
+    const book = priceBook({ [FUND]: { exchange: 'TEST', closes: { '2026-12-28': '110' } } });
+    const ledger = ledgerOf([deposit('2026-01-02', '9000'), trade('BUY', '2026-12-16', '1', '60', { description: 'Savings plan execution x' }), trade('BUY', '2026-12-22', '5', '100', { fee: '-1.00' })]);
+    const of = (choices: Choices) => { const p = projection(ledger, book, '2026-12-28', '2026-12-28', null, choices); return [p.source, p.monthly.toFixed(2)]; };
+    expect([of({}), of({ targets: [{ isin: FUND, name: 'A', amount: '75' }] }), of({ projection: { monthly: '10' } })]).toEqual([['plan', '60.00'], ['plan', '75.00'], ['typed', '10.00']]);
+  });
   it('start + added + growth = value, and the tax counts the gain of today too', () => {
     const p = page({ projection: { monthly: '100', years: 10 } });
     for (const s of p.scenarios) {

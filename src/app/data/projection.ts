@@ -9,6 +9,7 @@ import type { Belgium } from '../../tax/be/index.ts';
 import { openGain, taxAtEnd } from '../../tax/be/projection.ts';
 import type { FinalTax } from '../../tax/be/projection.ts';
 import type { Choices } from './db.ts';
+import { planOf } from './plan.ts';
 
 /** Assumptions, all shown on the page. The user can change them, except the withdrawals. */
 export const RATES = ['4', '6', '8'] as const;
@@ -42,7 +43,11 @@ export function projection(ledger: Ledger, prices: PriceLookup, today: string, a
   const start: Maybe = s.totals.portfolioValue;
   const average = averageMonthly(ledger, asOf);
   const years = mine.years ?? DEFAULT_YEARS;
-  const monthly = mine.monthly !== undefined ? dec(mine.monthly) : average?.amount ?? ZERO;
+  // The savings plans say what comes in every month. Orders placed by hand do not.
+  const plan = planOf(ledger, asOf, choices).monthly;
+  const usual = plan.gt(0) ? plan : average?.amount ?? ZERO;
+  const monthly = mine.monthly !== undefined ? dec(mine.monthly) : usual;
+  const source = mine.monthly !== undefined ? 'typed' : plan.gt(0) ? 'plan' : 'average';
   const change = mine.changeAfter !== undefined && mine.changeTo !== undefined && Number(mine.changeAfter) < years
     ? { after: Number(mine.changeAfter), monthly: dec(mine.changeTo) } : undefined;
   const inflation = part(mine.inflation ?? INFLATION);
@@ -62,9 +67,9 @@ export function projection(ledger: Ledger, prices: PriceLookup, today: string, a
     };
   }) : [];
   return {
-    start, average, monthly, change, years, scenarios, endYear: Number(today.slice(0, 4)) + years, rulesYear: known.year,
+    start, average, monthly, usual, source, change, years, scenarios, endYear: Number(today.slice(0, 4)) + years, rulesYear: known.year,
     added: scenarios[0]?.points.at(-1)?.added ?? ZERO,
-    targets: (choices.targets ?? []).reduce((n, x) => n.plus(x.amount), ZERO),
+    plan,
   };
 }
 export type Projection = ReturnType<typeof projection>;

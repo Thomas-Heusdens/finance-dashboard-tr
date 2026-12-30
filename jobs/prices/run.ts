@@ -1,14 +1,14 @@
-// The daily price job. Runs on GitHub, never on a user's device:
+// The price job, about once an hour on trading days. Runs on GitHub, never on a user's device:
 //   SPARCERO_KEY=... node jobs/prices/run.ts [--previous https://the-site/prices/latest.json]
 // Writes public/prices/. Exits with an error, writing nothing, if the data looks wrong.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { z } from 'zod';
-import { latestSchema, partSchema } from '../../src/prices/files.ts';
+import { latestSchema, nowSchema, partSchema } from '../../src/prices/files.ts';
 import type { Latest } from '../../src/prices/files.ts';
-import { buildFiles, isClosed, problems } from './build.ts';
-import type { History } from './build.ts';
+import { buildFiles, buildNow, isClosed, nowLooksWrong, problems } from './build.ts';
+import type { History, LastTrades } from './build.ts';
 import { namesSchema } from '../../src/prices/names.ts';
 import type { Names } from '../../src/prices/names.ts';
 import { downloadNames } from './names.ts';
@@ -51,6 +51,12 @@ const list = listSchema.parse(JSON.parse((raw[0] === 0x1f ? gunzipSync(raw) : ra
 const isins = Object.keys(list).filter((i) => /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(i) && (list[i]?.[VENUE] as Record<string, unknown> | undefined)?.EUR).sort();
 console.log(`${isins.length} securities in euros`);
 
+const tradeSchema = z.object({ p: z.number().positive(), t: z.number().positive() });
+const trades: LastTrades = new Map(isins.flatMap((i) => {
+  const found = tradeSchema.safeParse((list[i]?.[VENUE] as Record<string, unknown>).EUR);
+  return found.success ? [[i, found.data] as const] : [];
+}));
+
 const started = new Date();
 const history: History = new Map();
 const batches = Array.from({ length: Math.ceil(isins.length / BATCH) }, (_, i) => isins.slice(i * BATCH, (i + 1) * BATCH));
@@ -88,11 +94,17 @@ const { latest, parts } = buildFiles(history, now);
 const wrong = problems(latest, previous, now.slice(0, 10));
 if (wrong.length > 0) throw new Error(`Not published:\n- ${wrong.join('\n- ')}`);
 
+// A problem with the prices of today never stops the closes.
+let today = buildNow(trades, started);
+if (nowLooksWrong(today, latest)) { console.log('The prices of today look wrong, so they are left out.'); today = { ...today, prices: {} }; }
+
 latestSchema.parse(latest);
+nowSchema.parse(today);
 parts.forEach((p) => partSchema.parse(p));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/latest.json`, JSON.stringify(latest));
+writeFileSync(`${OUT}/now.json`, JSON.stringify(today));
 parts.forEach((p, i) => writeFileSync(`${OUT}/${i}.json`, JSON.stringify(p)));
 
 // Names change rarely, so once a week is enough. A problem with them never stops the prices.
@@ -108,4 +120,5 @@ if (!oldNames || Date.parse(now) - Date.parse(oldNames.updated) > 7 * 86_400_000
 }
 if (names) writeFileSync(`${OUT}/names.json`, JSON.stringify(names));
 console.log(`${names?.rows.length ?? 0} names`);
+console.log(`${Object.keys(today.prices).length} prices of ${today.day} so far`);
 console.log(`${Object.keys(latest.prices).length} securities up to ${latest.days[0]}, history from ${parts[0]?.days[0]}`);

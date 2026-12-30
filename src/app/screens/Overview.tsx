@@ -176,7 +176,7 @@ function Foot({ data, sample }: { data: ReturnType<typeof overview>; sample: boo
       <p>{r.status === 'not-possible' ? t([`check.${r.reason}`, 'check.price-missing']) : t(`check.${r.status}`, { amount: r.status === 'off' ? amount(r.difference, true) : '' })}</p>
       <p>
         {importedOn && t('importDate', { date: f.date(importedOn) })}<br />
-        {data.priceDate && <>{t('prices.date', { date: f.date(data.priceDate) })}<br /></>}
+        {data.priceDate && <>{t(data.priceTime ? 'prices.dateTime' : 'prices.date', { date: f.date(data.priceDate), time: data.priceTime })}<br /></>}
         <PriceSource exchanges={data.exchanges} sample={sample} />
       </p>
       <p>{t('disclaimer')}</p>

@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekdays after Tradegate closes at 22:00 in Germany. Times are in UTC.
-    - cron: '37 21 * * 1-5'
+    # Every hour on weekdays while Tradegate is open, and once after it closes at 22:00 in Germany. Times are in UTC.
+    - cron: '37 6-21 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -37,8 +37,11 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node scripts/check-private.mjs --all
-      - run: npm run typecheck
-      - run: npm test
+      # The hourly runs publish code that was already tested when it was uploaded.
+      - if: github.event_name != 'schedule'
+        run: npm run typecheck
+      - if: github.event_name != 'schedule'
+        run: npm test
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # If the prices look wrong this stops here, and the site that is online stays as it is.

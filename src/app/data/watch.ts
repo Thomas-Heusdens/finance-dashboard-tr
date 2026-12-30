@@ -3,12 +3,12 @@ import type { Checked, Close } from '../../../alerts/src/rules.ts';
 import type { Item, PriceRule, Rule, Watchlist } from '../../../alerts/src/watchlist.ts';
 import type { Holding } from '../../engine/snapshot.ts';
 import { Decimal, dec } from '../../money.ts';
-import type { Latest } from '../../prices/files.ts';
+import type { Latest, Now } from '../../prices/files.ts';
 import type { Closes } from '../../prices/files.ts';
 import type { NameRow } from '../../prices/names.ts';
 import { searchNames } from '../../prices/names.ts';
 import type { Choices, WatchRules, Watched } from './db.ts';
-import { isIsin } from './prices.ts';
+import { isIsin, priceNow } from './prices.ts';
 
 /** Default size of a big drop for something owned, in percent. */
 export const bigDrop = (assetClass: string) => (assetClass === 'FUND' ? '15' : '25');
@@ -78,10 +78,12 @@ export const watchlistFile = (all: Followed[], today: string, language: Watchlis
   ({ version: 1, made: today, language, items: all.map((x) => x.item).filter((i) => i.rules.length > 0) });
 
 export interface Match { isin: string; name: string; price: Close | null }
-export interface SearchData { rows: NameRow[]; latest: Latest }
+export interface SearchData { rows: NameRow[]; latest: Latest; now?: Now | null }
 /** What fits the typed text. A valid ISIN is always found when there is a price for it, also without a name. */
-export function matches({ rows, latest }: SearchData, query: string): Match[] {
+export function matches({ rows, latest, now = null }: SearchData, query: string): Match[] {
   const priceOf = (isin: string): Close | null => {
+    const today = priceNow(now, latest.days[0] ?? '', isin);
+    if (today) return { price: dec(today.price), day: today.day };
     const found = latest.prices[isin];
     const day = found && latest.days[found[1]];
     return found && day ? { price: dec(String(found[0])), day } : null;

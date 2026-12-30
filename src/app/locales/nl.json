@@ -238,9 +238,11 @@
     "sample": "De koersen in dit voorbeeld zijn verzonnen.",
     "loading": "De nieuwste koersen worden opgehaald.",
     "failed": "De koersen konden niet worden bijgewerkt. Je ziet de laatste die op dit toestel staan.",
-    "old": "De laatste koersen zijn van {{date}}. De dagelijkse update is misschien gestopt.",
+    "old": "De laatste koersen zijn van {{date}}. De update is misschien gestopt.",
     "refresh": "Nieuwe koersen zoeken",
-    "missing": "Geen koers voor {{names}}. Open de positie om zelf een koers in te vullen."
+    "missing": "Geen koers voor {{names}}. Open de positie om zelf een koers in te vullen.",
+    "dateTime": "Laatste koersen: {{date}}, {{time}}",
+    "hourly": "Op beursdagen komen er ongeveer elk uur nieuwe koersen. Ze zijn minstens 15 minuten oud."
   },
   "disclaimer": "Onafhankelijk project, niet verbonden aan Trade Republic. Geen financieel advies.",
   "holding": {
@@ -394,21 +396,20 @@
   "taxRefund": "Terugbetaalde belasting",
   "plan": {
     "title": "Je maandelijkse plan",
-    "empty": "Geef aan hoeveel je per maand in elk fonds wilt beleggen. Je ziet dan hoe ver je van die verdeling zit, en waar je volgende euro’s het meest helpen.",
-    "copy": "Mijn spaarplannen van {{month}} overnemen",
+    "empty": "Er staan geen lopende spaarplannen in je bestand. Geef aan hoeveel je per maand wilt beleggen, en waarin. Je ziet dan hoe ver je van die verdeling zit, en waar je volgende euro’s het meest helpen.",
     "next": "Zo verdeel je je volgende <0/>.",
     "nextNote": "Zo kom je dichter bij je eigen doel, zonder iets te verkopen.",
     "amount": "Te verdelen bedrag",
-    "split": "Fondsen in je plan",
+    "split": "In je plan",
     "shares": "Nu {{actual}}, doel {{target}}.",
     "targetOnly": "Doel {{target}}.",
     "after": "Hierna: {{after}}.",
-    "splitNote": "Het streepje op elke balk is je doel. De percentages gaan over deze fondsen samen.",
+    "splitNote": "Het streepje op elke balk is je doel. De percentages gaan over deze beleggingen samen.",
     "edit": "Mijn doel wijzigen",
     "target": "Je doel per maand",
     "monthly": "Samen {{amount}} per maand.",
-    "add": "Een fonds toevoegen",
-    "fund": "Fonds",
+    "add": "Een fonds of aandeel toevoegen",
+    "fund": "Fonds of aandeel",
     "other": "Een ander, met ISIN",
     "name": "Naam",
     "perMonth": "Euro per maand",
@@ -417,7 +418,17 @@
     "isinWrong": "Deze ISIN is niet geldig of staat al in je plan. Een ISIN heeft 12 tekens, zoals IE00B4L5YC18.",
     "stocks": "Losse aandelen",
     "others": "Fondsen buiten je plan",
-    "ofAll": "{{share}} van al je beleggingen"
+    "ofAll": "{{share}} van al je beleggingen",
+    "funds": "Fondsen",
+    "auto": "Dit zijn de spaarplannen in je bestand. Als ze veranderen, importeer je een nieuw bestand en volgt deze pagina.",
+    "editNote": "Zodra je hier iets wijzigt, tellen je eigen getallen in plaats van de plannen in je bestand.",
+    "differs": "Je hebt dit doel zelf ingevuld. De spaarplannen in je bestand komen op {{amount}} per maand.",
+    "follow": "Mijn spaarplannen volgen",
+    "rhythm": {
+      "weekly": "{{name}} loopt elke week. Dat telt als {{amount}} per maand.",
+      "twice": "{{name}} loopt twee keer per maand. Dat telt als {{amount}} per maand.",
+      "quarterly": "{{name}} loopt elke drie maanden. Dat telt als {{amount}} per maand."
+    }
   },
   "saveback": {
     "title": "Saveback",
@@ -576,7 +587,9 @@
     "taxable": "Winst boven de vrijstelling",
     "taxTen": "10% daarvan",
     "monthNote": "De maandbedragen stijgen niet mee met de inflatie.",
-    "warning": "Deze cijfers tonen wat een vast rendement zou doen. Het is geen belofte, en je kunt ook geld verliezen."
+    "warning": "Deze cijfers tonen wat een vast rendement zou doen. Het is geen belofte, en je kunt ook geld verliezen.",
+    "fromPlan": "Dit is je <0>maandplan</0>. Aankopen die je zelf plaatst, zitten er niet in.",
+    "typed": "Je hebt dit bedrag zelf ingevuld."
   },
   "watch": {
     "title": "Volglijst en meldingen",

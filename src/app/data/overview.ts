@@ -129,10 +129,11 @@ export function overview(ledger: Ledger, prices: PriceLookup, today: string, tax
     .sort((a, b) => (b.value.ok ? b.value.value : ZERO).cmp(a.value.ok ? a.value.value : ZERO));
   const priceDates = now.holdings.map((h) => h.priceDate).filter((d) => d !== null).sort();
   const priceDate = priceDates.at(-1) ?? null;
+  const priceTime = now.holdings.flatMap((h) => (h.priceDate === priceDate && h.priceTime ? [h.priceTime] : [])).sort().at(-1) ?? null;
   const chartEnd = end === now ? priceDate ?? today : end.day;
   const chartStart = since && days && days.from > since ? days.from : since;
   return {
-    today, since, priceDate, days, now, ...sums(end, start, days ? ownMoney(ledger, end.day, days.from).older : ZERO),
+    today, since, priceDate, priceTime, days, now, ...sums(end, start, days ? ownMoney(ledger, end.day, days.from).older : ZERO),
     exchanges: [...new Set(now.holdings.map((h) => h.exchange).filter((e) => e !== null))],
     withoutPrice: now.holdings.filter((h) => !h.value.ok),
     holdings: open, closed: rows.filter((h) => h.closed && !h.soldBefore),

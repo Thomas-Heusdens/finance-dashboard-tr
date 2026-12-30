@@ -50,6 +50,7 @@ export function SettingsScreen() {
         <h2>{t('options.prices')}</h2>
         {app.updated && <p className="note above">{t('prices.date', { date: f.date(app.updated.slice(0, 10)) })}</p>}
         <button type="button" className="button" disabled={app.priceState === 'loading'} onClick={() => void app.refreshPrices()}>{t('prices.refresh')}</button>
+        <p className="note">{t('prices.hourly')}</p>
         {app.priceState !== 'idle' && <p className="note" role="status">{t(`prices.${app.priceState}`)}</p>}
       </section>}
       <section className="setting">

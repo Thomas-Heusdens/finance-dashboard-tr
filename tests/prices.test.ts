@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildFiles, isClosed, problems } from '../jobs/prices/build.ts';
+import { buildFiles, buildNow, isClosed, nowLooksWrong, problems } from '../jobs/prices/build.ts';
 import { lookupOf, updatePrices } from '../src/app/data/prices.ts';
 import type { StoredPrices } from '../src/app/data/db.ts';
 import { PARTS, closesIn, partOf } from '../src/prices/files.ts';
-import type { Latest } from '../src/prices/files.ts';
+import type { Latest, Now } from '../src/prices/files.ts';
 
 const A = 'IE0000000001';
 const B = 'US0000000002';
@@ -55,27 +55,64 @@ describe('safety check before publishing', () => {
 describe('updating on the device', () => {
   const full = buildFiles(new Map([[A, closes('10.1', '10.2', '10.3', '10.4')], [B, closes('1', '2', '3', null)]]), 'now');
   const asked: string[] = [];
-  const get = async (name: string) => { asked.push(name); return name === 'latest.json' ? full.latest : full.parts[Number(name.replace('.json', ''))]; };
+  let today: Now | null = null;
+  const get = async (name: string) => { asked.push(name); if (name === 'now.json') { if (!today) throw new Error('HTTP 404'); return today; } return name === 'latest.json' ? full.latest : full.parts[Number(name.replace('.json', ''))]; };
   const stored = (isin: string, c: Record<string, string>, checkedUpTo: string): StoredPrices => ({ isin, closes: c, checkedUpTo });
   const run = async (isins: string[], have: StoredPrices[]) => { asked.length = 0; return (await updatePrices(isins, have, get)).rows; };
 
   it('downloads the history once, then only the newest prices', async () => {
     const first = await run([A], []);
-    expect(asked).toEqual(['latest.json', `${partOf(A)}.json`]);
+    expect(asked).toEqual(['latest.json', 'now.json', `${partOf(A)}.json`]);
     expect(first[0]?.closes).toEqual(closes('10.1', '10.2', '10.3', '10.4'));
     const next = await run([A], [stored(A, closes('10.1', '10.2', '10.3'), '2026-12-22')]);
-    expect(asked).toEqual(['latest.json']);
+    expect(asked).toEqual(['latest.json', 'now.json']);
     expect(next).toEqual(first);
   });
   it('downloads the history again after missing a day', async () => {
     const rows = await run([A], [stored(A, closes('10.1'), '2026-12-18')]);
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
     expect(rows[0]?.closes).toEqual(closes('10.1', '10.2', '10.3', '10.4'));
   });
   it('adds nothing on a day without a trade, and nothing for an unknown security', async () => {
     const rows = await run([B, 'FR0000000003'], [stored(B, closes('1', '2', '3'), '2026-12-22')]);
     expect(rows[0]).toEqual(stored(B, closes('1', '2', '3'), '2026-12-23'));
     expect(rows[1]?.closes).toEqual({});
+  });
+});
+
+describe('prices of today, while the exchange is open', () => {
+  const at = (time: string) => new Date(`2026-12-28T${time}:00Z`);
+  const trade = (p: number, time: string, day = '2026-12-28') => ({ p, t: Date.parse(`${day}T${time}:00Z`) / 1000 });
+  const trades = new Map([[A, trade(10.6, '13:21')], [B, trade(5, '20:59', '2026-12-23')]]);
+  it('holds only trades of today, with the German time', () => expect(buildNow(trades, at('13:40'))).toMatchObject({ day: '2026-12-28', prices: { [A]: [10.6, 14 * 60 + 21] } }));
+  it('is empty after closing, at night and at the weekend', () => {
+    expect(buildNow(trades, at('21:37')).prices).toEqual({});
+    expect(buildNow(trades, new Date('2026-12-29T00:10:00Z')).prices).toEqual({});
+  });
+  it('notices a wrong unit, but not one wild price', () => {
+    const many = (p: number, wild = 0): Now => ({ version: 1, updated: '', day: '2026-12-28', prices: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`X${i}`, [i < wild ? 99 : p, 600]])) });
+    const latest: Latest = { version: 1, updated: '', days: ['2026-12-23'], prices: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`X${i}`, [10, 0]])) };
+    expect([many(10.1), many(10.1, 1), many(1010)].map((n) => nowLooksWrong(n, latest))).toEqual([false, false, true]);
+  });
+
+  const files = (now: Now | null, ...c: (string | null)[]) => { const { latest, parts } = buildFiles(new Map([[A, closes(...c)]]), 'x'); return async (name: string) => (name === 'latest.json' ? latest : name === 'now.json' ? now : parts[Number(name.replace('.json', ''))]); };
+  const open = (price: number, minutes: number): Now => ({ version: 1, updated: '', day: '2026-12-23', prices: { [A]: [price, minutes] } });
+  const shown = (rows: StoredPrices[], day = '2026-12-23') => { const p = lookupOf(rows, [])(A, day); return p.ok ? [p.price.toString(), p.date, p.time] : p.reason; };
+  it('shows the price so far with its time, then the close, without a trace of the earlier price', async () => {
+    const morning = (await updatePrices([A], [], files(open(11, 605), '10.1', '10.2', '10.3'))).rows;
+    expect(shown(morning)).toEqual(['11', '2026-12-23', '10:05']);
+    expect(shown(morning, '2026-12-22')).toEqual(['10.3', '2026-12-22', undefined]);
+    const later = (await updatePrices([A], morning, files(open(12, 725), '10.1', '10.2', '10.3'))).rows;
+    expect(shown(later)).toEqual(['12', '2026-12-23', '12:05']);
+    const evening = (await updatePrices([A], later, files({ ...open(1, 1), prices: {} }, '10.1', '10.2', '10.3', '10.4'))).rows;
+    expect(evening).toEqual([{ isin: A, closes: closes('10.1', '10.2', '10.3', '10.4'), checkedUpTo: '2026-12-23' }]);
+  });
+  it('keeps the price of today when the two files do not match yet, or one is missing', async () => {
+    const morning = (await updatePrices([A], [], files(open(11, 605), '10.1', '10.2', '10.3'))).rows;
+    for (const now of [null, { ...open(1, 1), prices: {} }]) expect(shown((await updatePrices([A], morning, files(now, '10.1', '10.2', '10.3'))).rows)).toEqual(['11', '2026-12-23', '10:05']);
+  });
+  it('never replaces a close with an older price of today', async () => {
+    expect(shown((await updatePrices([A], [], files(open(11, 605), '10.1', '10.2', '10.3', '10.4'))).rows)).toEqual(['10.4', '2026-12-23', undefined]);
   });
 });
 

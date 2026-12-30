@@ -238,9 +238,11 @@
     "sample": "Prices are invented for this sample.",
     "loading": "Getting the latest prices.",
     "failed": "The prices could not be updated. You see the last ones saved on this device.",
-    "old": "The last prices are from {{date}}. The daily update may have stopped.",
+    "old": "The last prices are from {{date}}. The update may have stopped.",
     "refresh": "Check for new prices",
-    "missing": "No price for {{names}}. Open it to type a price yourself."
+    "missing": "No price for {{names}}. Open it to type a price yourself.",
+    "dateTime": "Last prices: {{date}}, {{time}}",
+    "hourly": "On trading days, new prices come about once an hour. They are at least 15 minutes old."
   },
   "disclaimer": "Independent project, not affiliated with Trade Republic. Not financial advice.",
   "holding": {
@@ -394,21 +396,20 @@
   "taxRefund": "Tax paid back to you",
   "plan": {
     "title": "Your monthly plan",
-    "empty": "Say how much you want to invest in each fund per month. You then see how far you are from that split, and where your next euros help most.",
-    "copy": "Copy my savings plans of {{month}}",
+    "empty": "There are no running savings plans in your file. Say how much you want to invest per month, and in what. You then see how far you are from that split, and where your next euros help most.",
     "next": "Here is how to divide your next <0/>.",
     "nextNote": "This brings you closer to your own target, without selling anything.",
     "amount": "Amount to divide",
-    "split": "Funds in your plan",
+    "split": "In your plan",
     "shares": "{{actual}} now, target {{target}}.",
     "targetOnly": "Target {{target}}.",
     "after": "After this: {{after}}.",
-    "splitNote": "The mark on each bar is your target. Percentages are of these funds together.",
+    "splitNote": "The mark on each bar is your target. Percentages are of these investments together.",
     "edit": "Change my target",
     "target": "Your target per month",
     "monthly": "Together {{amount}} per month.",
-    "add": "Add a fund",
-    "fund": "Fund",
+    "add": "Add a fund or stock",
+    "fund": "Fund or stock",
     "other": "Another one, by ISIN",
     "name": "Name",
     "perMonth": "Euros per month",
@@ -417,7 +418,17 @@
     "isinWrong": "This ISIN is not valid or already in your plan. An ISIN has 12 characters, such as IE00B4L5YC18.",
     "stocks": "Individual stocks",
     "others": "Funds outside your plan",
-    "ofAll": "{{share}} of all your investments"
+    "ofAll": "{{share}} of all your investments",
+    "funds": "Funds",
+    "auto": "These are the savings plans in your file. When they change, import a new file and this page follows.",
+    "editNote": "As soon as you change something here, your own numbers count instead of the plans in your file.",
+    "differs": "You typed this target yourself. The savings plans in your file come to {{amount}} per month.",
+    "follow": "Follow my savings plans",
+    "rhythm": {
+      "weekly": "{{name}} runs every week. That counts as {{amount}} per month.",
+      "twice": "{{name}} runs twice a month. That counts as {{amount}} per month.",
+      "quarterly": "{{name}} runs every three months. That counts as {{amount}} per month."
+    }
   },
   "saveback": {
     "title": "Saveback",
@@ -576,7 +587,9 @@
     "taxable": "Gain above the exemption",
     "taxTen": "10% of that",
     "monthNote": "The monthly amounts do not rise with inflation.",
-    "warning": "These numbers show what a fixed return would do. They are not a promise, and you can also lose money."
+    "warning": "These numbers show what a fixed return would do. They are not a promise, and you can also lose money.",
+    "fromPlan": "This is your <0>monthly plan</0>. Purchases you place yourself are not in it.",
+    "typed": "You typed this amount yourself."
   },
   "watch": {
     "title": "Watchlist and alerts",

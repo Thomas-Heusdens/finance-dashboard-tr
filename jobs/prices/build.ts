@@ -1,5 +1,5 @@
 import { PARTS, partOf } from '../../src/prices/files.ts';
-import type { Closes, Latest, Part } from '../../src/prices/files.ts';
+import type { Closes, Latest, Now, Part } from '../../src/prices/files.ts';
 
 export type History = Map<string, Closes>;
 
@@ -30,6 +30,28 @@ export function buildFiles(history: History, updated: string): { latest: Latest;
     if (age >= 0 && last) latest.prices[isin] = [last, age];
   }
   return { latest, parts };
+}
+
+/** The newest trade of every security: price, and time in seconds since 1970. */
+export type LastTrades = Map<string, { p: number; t: number }>;
+
+/** Prices of a day that is not over yet. Only trades of today count: older ones are in the closes. */
+export function buildNow(trades: LastTrades, at: Date): Now {
+  const day = germanTime.format(at).slice(0, 10);
+  const now: Now = { version: 1, updated: at.toISOString(), day, prices: {} };
+  if (isClosed(day, at)) return now;
+  for (const [isin, { p, t }] of [...trades].sort(([a], [b]) => a.localeCompare(b))) {
+    const [date, time = ''] = germanTime.format(new Date(t * 1000)).split(' ');
+    const [hours = 0, minutes = 0] = time.split(':').map(Number);
+    if (date === day && p > 0) now.prices[isin] = [p, hours * 60 + minutes];
+  }
+  return now;
+}
+
+/** True when too many prices are far from the last close: probably a wrong unit. */
+export function nowLooksWrong(now: Now, latest: Latest): boolean {
+  const both = Object.entries(now.prices).flatMap(([isin, [p]]) => { const close = latest.prices[isin]?.[0]; return close ? [p / close] : []; });
+  return both.filter((x) => x > 2 || x < 0.5).length > Math.max(5, both.length * 0.02);
 }
 
 /** Reasons not to publish. Empty means the files are good. The old files then simply stay online. */

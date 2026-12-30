@@ -238,9 +238,11 @@
     "sample": "Les cours de cet exemple sont inventés.",
     "loading": "Recherche des derniers cours.",
     "failed": "Les cours n’ont pas pu être mis à jour. Vous voyez les derniers enregistrés sur cet appareil.",
-    "old": "Les derniers cours datent du {{date}}. La mise à jour quotidienne s’est peut-être arrêtée.",
+    "old": "Les derniers cours datent du {{date}}. La mise à jour s’est peut-être arrêtée.",
     "refresh": "Chercher de nouveaux cours",
-    "missing": "Pas de cours pour {{names}}. Ouvrez la position pour saisir un cours vous-même."
+    "missing": "Pas de cours pour {{names}}. Ouvrez la position pour saisir un cours vous-même.",
+    "dateTime": "Derniers cours : {{date}}, {{time}}",
+    "hourly": "Les jours de bourse, de nouveaux cours arrivent environ une fois par heure. Ils ont au moins 15 minutes de retard."
   },
   "disclaimer": "Projet indépendant, sans lien avec Trade Republic. Pas un conseil financier.",
   "holding": {
@@ -394,21 +396,20 @@
   "taxRefund": "Impôt remboursé",
   "plan": {
     "title": "Votre plan mensuel",
-    "empty": "Indiquez combien vous voulez investir par mois dans chaque fonds. Vous voyez alors l’écart avec cette répartition, et où vos prochains euros aident le plus.",
-    "copy": "Reprendre mes plans de {{month}}",
+    "empty": "Votre fichier ne contient aucun plan d’épargne en cours. Indiquez combien vous voulez investir par mois, et dans quoi. Vous voyez alors l’écart avec cette répartition, et où vos prochains euros aident le plus.",
     "next": "Voici comment répartir vos prochains <0/>.",
     "nextNote": "Cela vous rapproche de votre propre objectif, sans rien vendre.",
     "amount": "Montant à répartir",
-    "split": "Fonds de votre plan",
+    "split": "Dans votre plan",
     "shares": "{{actual}} actuellement, objectif {{target}}.",
     "targetOnly": "Objectif {{target}}.",
     "after": "Ensuite : {{after}}.",
-    "splitNote": "Le repère sur chaque barre est votre objectif. Les pourcentages portent sur ces fonds ensemble.",
+    "splitNote": "Le repère sur chaque barre est votre objectif. Les pourcentages portent sur ces investissements ensemble.",
     "edit": "Modifier mon objectif",
     "target": "Votre objectif par mois",
     "monthly": "Ensemble {{amount}} par mois.",
-    "add": "Ajouter un fonds",
-    "fund": "Fonds",
+    "add": "Ajouter un fonds ou une action",
+    "fund": "Fonds ou action",
     "other": "Un autre, par ISIN",
     "name": "Nom",
     "perMonth": "Euros par mois",
@@ -417,7 +418,17 @@
     "isinWrong": "Cet ISIN n’est pas valable ou figure déjà dans votre plan. Un ISIN compte 12 caractères, comme IE00B4L5YC18.",
     "stocks": "Actions individuelles",
     "others": "Fonds hors de votre plan",
-    "ofAll": "{{share}} de tous vos investissements"
+    "ofAll": "{{share}} de tous vos investissements",
+    "funds": "Fonds",
+    "auto": "Ce sont les plans d’épargne de votre fichier. S’ils changent, importez un nouveau fichier et cette page suit.",
+    "editNote": "Dès que vous modifiez quelque chose ici, vos propres chiffres comptent à la place des plans de votre fichier.",
+    "differs": "Vous avez saisi cet objectif vous-même. Les plans d’épargne de votre fichier font {{amount}} par mois.",
+    "follow": "Suivre mes plans d’épargne",
+    "rhythm": {
+      "weekly": "{{name}} est exécuté chaque semaine. Cela compte pour {{amount}} par mois.",
+      "twice": "{{name}} est exécuté deux fois par mois. Cela compte pour {{amount}} par mois.",
+      "quarterly": "{{name}} est exécuté tous les trois mois. Cela compte pour {{amount}} par mois."
+    }
   },
   "saveback": {
     "title": "Saveback",
@@ -576,7 +587,9 @@
     "taxable": "Gain au-delà de l’exonération",
     "taxTen": "10 % de ce montant",
     "monthNote": "Les montants mensuels n’augmentent pas avec l’inflation.",
-    "warning": "Ces chiffres montrent l’effet d’un rendement fixe. Ce n’est pas une promesse, et vous pouvez aussi perdre de l’argent."
+    "warning": "Ces chiffres montrent l’effet d’un rendement fixe. Ce n’est pas une promesse, et vous pouvez aussi perdre de l’argent.",
+    "fromPlan": "C’est votre <0>plan mensuel</0>. Les achats que vous passez vous-même n’y sont pas.",
+    "typed": "Vous avez saisi ce montant vous-même."
   },
   "watch": {
     "title": "Suivi et alertes",

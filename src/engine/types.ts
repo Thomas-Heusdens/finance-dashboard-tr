@@ -110,9 +110,9 @@ export interface Ledger {
 }
 
 export type Price =
-  | { ok: true; price: Decimal; date: string; exchange: string }
+  | { ok: true; price: Decimal; date: string; exchange: string; time?: string }
   | { ok: false; reason: string };
-/** Latest known price in euros on or before a day. */
+/** Latest known price in euros on or before a day. With a time: that day was not over yet. */
 export type PriceLookup = (isin: string, day: string) => Price;
 
 /** A number, or the reason why there is none. Never a guess. */

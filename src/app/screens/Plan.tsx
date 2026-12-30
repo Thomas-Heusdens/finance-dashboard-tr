@@ -5,6 +5,8 @@ import type { PlanMonth } from '../../engine/plan.ts';
 import { snapshot } from '../../engine/snapshot.ts';
 import type { Holding } from '../../engine/snapshot.ts';
 import { ZERO, dec, sum } from '../../money.ts';
+import { planOf } from '../data/plan.ts';
+import type { Plan } from '../data/plan.ts';
 import { isIsin, readPrice } from '../data/prices.ts';
 import { useApp } from '../data/store.tsx';
 import { More, NumberField, ShareBar } from '../parts/forms.tsx';
@@ -16,39 +18,37 @@ const SAVEBACK = { max: '15', minimum: '50' };
 
 export function PlanScreen() {
   const { t } = useTranslation();
-  const { ledger, prices, today, tax, importedOn } = useApp();
+  const { ledger, prices, today, tax, importedOn, choices } = useApp();
   const holdings = useMemo(() => (ledger ? snapshot(ledger, prices, today, tax).holdings.filter((h) => !h.closed) : []), [ledger, prices, today, tax]);
   const asOf = importedOn ?? today;
   const months = useMemo(() => (ledger ? planMonths(ledger, asOf) : []), [ledger, asOf]);
+  const plan = useMemo(() => (ledger ? planOf(ledger, asOf, choices) : null), [ledger, asOf, choices]);
   return (
     <main>
-      <Allocation holdings={holdings} months={months} />
+      {plan && <Allocation holdings={holdings} plan={plan} />}
       <Saveback months={months} asOf={asOf} />
       <footer className="foot"><p>{t('disclaimer')}</p></footer>
     </main>
   );
 }
 
-function Allocation({ holdings, months }: { holdings: Holding[]; months: PlanMonth[] }) {
+function Allocation({ holdings, plan }: { holdings: Holding[]; plan: Plan }) {
   const { t } = useTranslation();
   const f = useFormats();
+  const amount = useAmount();
   const { choices, choose } = useApp();
-  const targets = (choices.targets ?? []).map((x) => ({ ...x, amount: dec(x.amount) }));
-  const monthly = sum(targets.map((x) => x.amount));
+  const { targets, monthly } = plan;
+  // The fields have to show the numbers of the file again after going back to it.
+  const [round, setRound] = useState(0);
   const next = choices.next ? dec(choices.next) : monthly;
   const data = allocation(holdings, targets, next);
   const outside = holdings.filter((h) => !targets.some((x) => x.isin === h.isin));
   const scale = Math.max(0.01, ...data.rows.flatMap((r) => [r.actual?.toNumber() ?? 0, r.target?.toNumber() ?? 0]));
-  const lastPlans = months.findLast((m) => m.plans.length > 0);
   if (targets.length === 0) {
     return <>
       <h1 className="title">{t('plan.title')}</h1>
       <p className="lead">{t('plan.empty')}</p>
-      {lastPlans && <div className="buttons">
-        <button type="button" className="button primary" onClick={() => choose({ targets: lastPlans.plans.map((p) => ({ isin: p.isin, name: p.name, amount: p.amount.toFixed() })) })}>
-          {t('plan.copy', { month: f.monthYear(lastPlans.month) })}</button>
-      </div>}
-      <section><h2>{t('plan.target')}</h2><Targets holdings={holdings} /></section>
+      <section><h2>{t('plan.target')}</h2><Targets holdings={holdings} plan={plan} /></section>
       <Outside holdings={outside} all={holdings} />
     </>;
   }
@@ -71,19 +71,26 @@ function Allocation({ holdings, months }: { holdings: Holding[]; months: PlanMon
         </li>
       ))}</ul>
       <p className="note">{t('plan.splitNote')}</p>
-      <More title={t('plan.edit')}><Targets holdings={holdings} /></More>
+      {!plan.typed && plan.found.filter((p) => p.rhythm !== 'monthly').map((p) => <p key={p.isin} className="note">{t(`plan.rhythm.${p.rhythm}`, { name: p.name, amount: amount(p.amount) })}</p>)}
+      {!plan.typed && <p className="note">{t('plan.auto')}</p>}
+      {plan.other && <>
+        <p className="note">{t('plan.differs', { amount: amount(plan.other) })}</p>
+        <button type="button" className="text start" onClick={() => { choose({ targets: [] }); setRound(round + 1); }}>{t('plan.follow')}</button>
+      </>}
+      <More title={t('plan.edit')}>{!plan.typed && <p className="note above">{t('plan.editNote')}</p>}<Targets key={round} holdings={holdings} plan={plan} /></More>
     </section>
     <Outside holdings={outside} all={holdings} />
   </>;
 }
 
-/** The monthly amounts, with a way to add a fund the user does not own yet. */
-function Targets({ holdings }: { holdings: Holding[] }) {
+/** The monthly amounts, with a way to add something the user does not own yet. */
+function Targets({ holdings, plan }: { holdings: Holding[]; plan: Plan }) {
   const { t } = useTranslation();
   const amountOf = useAmount();
-  const { choices, choose } = useApp();
-  const targets = choices.targets ?? [];
-  const options = holdings.filter((h) => h.assetClass !== 'STOCK' && !targets.some((x) => x.isin === h.isin));
+  const { choose } = useApp();
+  // The first change copies the plans of the file, and from then on the typed numbers count.
+  const targets = plan.targets.map((x) => ({ isin: x.isin, name: x.name, amount: x.amount.toFixed() }));
+  const options = holdings.filter((h) => !targets.some((x) => x.isin === h.isin));
   const [pick, setPick] = useState('');
   const [isin, setIsin] = useState('');
   const [name, setName] = useState('');
@@ -126,7 +133,7 @@ function Targets({ holdings }: { holdings: Holding[] }) {
   </>;
 }
 
-/** Individual stocks and funds without a target: shown, but not part of the plan. */
+/** What has no target: shown, but not part of the plan. */
 function Outside({ holdings, all }: { holdings: Holding[]; all: Holding[] }) {
   const { t } = useTranslation();
   const f = useFormats();
@@ -146,7 +153,7 @@ function Outside({ holdings, all }: { holdings: Holding[]; all: Holding[] }) {
   );
   return <>
     {group('plan.stocks', sorted.filter((h) => h.assetClass === 'STOCK'))}
-    {group('plan.others', sorted.filter((h) => h.assetClass !== 'STOCK'))}
+    {group(holdings.length === all.length ? 'plan.funds' : 'plan.others', sorted.filter((h) => h.assetClass !== 'STOCK'))}
   </>;
 }
 

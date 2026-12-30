@@ -25,7 +25,8 @@ works offline. To update later, export a new file and add it in **Settings**. Fi
 ## What it shows
 
 - **Overview:** your gain after fees and taxes, where it comes from, and each investment. Every total shows how it was calculated.
-- **Plan:** how to divide your next savings to get closer to your own target, and a Saveback tracker.
+- **Plan:** your savings plans, read from the file, with how to divide your next savings to get closer to your own target, and a
+  Saveback tracker.
 - **Future:** a range of what your investments could be worth later. Never a promise.
 - **Tax:** an estimate of the Belgian capital gains tax, and a yearly summary. You can switch it off.
 - **Watchlist:** what you are waiting for, with your notes. If you want, a message on your phone after a big drop, at a price
@@ -47,7 +48,7 @@ read the pages you visit.
 
 ## Good to know
 
-- Prices are closing prices from Tradegate, updated once per trading day. There is no history before September 2025.
+- Prices come from Tradegate, about once an hour on trading days and at least 15 minutes late. There is no history before September 2025.
 - How Round Up, stock splits and bonds look in the CSV file is not known yet, so the app asks when it sees something new.
 - The tax pages are an estimate, not tax advice. Rates and sources are in [docs/rules.md](docs/rules.md).
 - **Found a mistake?** [Open an issue](https://github.com/Thomas-Heusdens/finance-dashboard-tr/issues). Issues are public: never
@@ -67,7 +68,7 @@ npm run report -- tests/sample.csv --prices tests/sample-prices.json --answers t
 `npm run dev` opens the app at http://localhost:5173. `tests/sample.csv` is invented. Never commit a real export or a backup:
 a check blocks this before every commit.
 
-The daily price job runs on GitHub (`.github/workflows/publish.yml`) and needs a `SPARCERO_KEY`. Without it the sample still
+The price job runs on GitHub every hour on trading days (`.github/workflows/publish.yml`) and needs a `SPARCERO_KEY`. Without it the sample still
 works, and prices can be typed by hand.
 
 - [Plan, milestones and choices](PLAN.md)

@@ -53,7 +53,7 @@ export function HoldingScreen({ isin }: { isin: string }) {
             {!h.closed && <>
               <div><dt>{t('holding.quantity')}</dt><dd><Quantity of={h.shares} /></dd></div>
               <div><dt>{t('holding.average')}</dt><dd><Money of={h.averagePrice} /></dd></div>
-              <div><dt>{t('holding.price')}{h.priceDate && <small>{t('holding.priceOn', { exchange, date: f.shortDate(h.priceDate) })}</small>}</dt><dd><Money of={h.price} /></dd></div>
+              <div><dt>{t('holding.price')}{h.priceDate && <small>{t('holding.priceOn', { exchange, date: h.priceTime ? `${f.shortDate(h.priceDate)}, ${h.priceTime}` : f.shortDate(h.priceDate) })}</small>}</dt><dd><Money of={h.price} /></dd></div>
             </>}
             <div><dt>{t('holding.first')}</dt><dd>{f.date(h.firstPurchase)}</dd></div>
             {data.yearly.ok && <div><dt>{t('holding.yearly')}</dt><dd><Percent of={data.yearly} /></dd></div>}
