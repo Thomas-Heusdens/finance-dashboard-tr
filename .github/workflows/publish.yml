@@ -16,6 +16,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub pauses the hourly runs of a public repo after 60 days without changes. Switching them on again starts the
+  # 60 days anew. GitHub does not promise that, so the app also says when its prices are old.
+  keep-going:
+    if: github.event_name == 'schedule' && !endsWith(github.repository, '-beta')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The only right of this job. It sees no key and runs no code of this repo.
+    permissions:
+      actions: write
+    steps:
+      - run: |
+          curl --fail --silent --show-error --retry 3 -X PUT -H "Authorization: Bearer $TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/enable"
+        env:
+          TOKEN: ${{ github.token }}
+
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
