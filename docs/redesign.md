@@ -3,7 +3,7 @@
 Status: approved by the owner on 30 December 2026. The same day the owner chose the direction **Depth**, with another chart
 and every corner rounded. The design is recorded in `DESIGN.md`, which wins over this file.
 
-Done: every page, the light theme and the check in three languages. The rules in `docs/rules.md` stay in force.
+Done: every page, the light theme and the check in three languages. The rules in [rules.md](rules.md) stay in force.
 
 ## 1. Brief
 

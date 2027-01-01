@@ -1,6 +1,6 @@
 # Plan
 
-The money, tax and privacy rules are in `docs/rules.md`. This file says how the app is built, and in what order.
+The money, tax and privacy rules are in [docs/rules.md](docs/rules.md). This file says how the app is built, and in what order.
 
 ## How it fits together
 
@@ -17,8 +17,8 @@ Trade Republic CSV ──> the app, on your device ──> your numbers
 
 ## Tools
 
-Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, own SVG charts, and Vitest,
-as proposed in the brief. Playwright is not used yet: screens are checked by hand in a browser.
+Vite, React, TypeScript (strict), vite-plugin-pwa, Dexie, decimal.js, PapaParse, Zod, i18next, own SVG charts, and Vitest.
+Screens are checked by hand in a browser.
 
 **Reading the CSV: use `libtraderepublic` 0.3.0 (MIT), fixed to that exact version.** It uses exact decimals, never
 drops an unknown row silently, works in a browser, and was updated in December 2026. It is young and has one
@@ -41,6 +41,7 @@ maintainer, so it stays behind our own import module and can be replaced. That m
 | `jobs/prices/` | The price job |
 | `alerts/` | The job for the private alerts repo. The app uses its rules too |
 | `price-test/` | Milestone 0, kept as a record |
+| `docs/` | The rules, the redesign and the pictures |
 | `private/` | Your real data. Never committed |
 
 ## The price job
@@ -108,7 +109,7 @@ The first two points below were replaced by the redesign: Home has a chart with 
 
 - Three pages in a bar at the bottom: Overview, Plan (allocation and Saveback) and Tax. The tax pages can be switched off.
 - The tax rules were checked in the two official circulars, and their own examples are used as tests.
-- Targets, tax choices and typed refunds are stored on the device, and are not in the CSV. A backup file does not exist yet.
+- Targets, tax choices and typed refunds are stored on the device, and are not in the CSV. The backup file came with milestone 6.
 - The yearly summary is a CSV with semicolons and decimal commas, and a page to print or save as PDF.
 
 ### Milestone 4: choices made

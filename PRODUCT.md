@@ -1,7 +1,6 @@
 # Product
 
-
-What the product is and must keep doing. The money, tax and privacy rules are in `docs/rules.md` and win over this file.
+What the product is and must keep doing. The money, tax and privacy rules are in [docs/rules.md](docs/rules.md) and win over this file.
 
 ## Platform
 
